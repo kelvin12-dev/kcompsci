@@ -1,17 +1,26 @@
 import { api, escHtml, navigate, openQuestionInSolve, refreshBootstrap, state, toast, trackLabel } from '../app.js';
+import { computeMasteryTier } from '../plumi_widgets.js';
 
 export async function renderTodayView(container) {
-  const [daily, wrongRes] = await Promise.all([
+  const [daily, wrongRes, analytics] = await Promise.all([
     api('/api/today'),
     api('/api/wrong-queue'),
+    api('/api/analytics').catch(() => ({ topic_stats: [] })),
   ]);
   const counts = state.bootstrap?.counts || {};
   const wrongDue = wrongRes.counts?.due_now || 0;
   const wrongTotal = wrongRes.counts?.active || 0;
   const pct = daily.total ? Math.round((100 * daily.done) / daily.total) : 0;
+  const topicStats = analytics.topic_stats || [];
+  const weakest = topicStats.slice().sort((a, b) => {
+    const ta = computeMasteryTier(a.attempted_q, a.avg_pct);
+    const tb = computeMasteryTier(b.attempted_q, b.avg_pct);
+    if (ta.order !== tb.order) return ta.order - tb.order;
+    return (a.attempted_q || 0) - (b.attempted_q || 0);
+  })[0];
 
   const renderCard = (q) => `
-    <div class="card" data-open-qid="${escHtml(q.id)}" style="cursor:pointer;display:flex;flex-direction:column;gap:8px;${q.slot_status === 'done' ? 'opacity:0.7;' : ''}">
+    <div class="card card-hover ${q.track === 'comp_01' ? 'plumi-stripe-blue' : 'plumi-stripe-teal'}" data-open-qid="${escHtml(q.id)}" style="cursor:pointer;display:flex;flex-direction:column;gap:8px;${q.slot_status === 'done' ? 'opacity:0.72;' : ''}">
       <div class="flex items-center justify-between gap-2">
         <div class="badge-row">
           <span class="badge blue">${escHtml(q.paper || trackLabel(q.track))}</span>
@@ -44,21 +53,35 @@ export async function renderTodayView(container) {
       </div>
     ` : ''}
 
-    <div class="card hero-strip mb-3" style="padding:20px 22px;">
+    <div class="card hero-strip plumi-spiral-card mb-3" style="padding:26px 22px 20px;">
       <div class="flex items-center justify-between wrap gap-3">
         <div>
           <div class="muted" style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;">${escHtml(daily.date || '')}</div>
-          <h2 style="margin:4px 0 4px;font-size:21px;">kcompsci Daily Studio · ${daily.done} of ${daily.total} done</h2>
-          <div class="muted" style="font-size:13px;">2 Component 01 (Computer Systems) + 2 Component 02 (Algorithms &amp; Programming) · ${counts.spec_notes_reviewed || 0}/${counts.spec_notes_total || 24} spec notes reviewed · ${counts.flashcards_due || 0} flashcards due</div>
+          <h2 style="margin:4px 0 4px;font-size:23px;">Today's notebook, <em>ready to mark.</em> (${daily.done}/${daily.total})</h2>
+          <div class="muted" style="font-size:13px;">2 Component 01 + 2 Component 02 · ${counts.spec_notes_reviewed || 0}/${counts.spec_notes_total || 24} spec notes reviewed · ${counts.flashcards_due || 0} flashcards due</div>
         </div>
         <div class="flex gap-2 wrap">
           <button class="btn" id="td-notes-btn">Spec Notes</button>
           <button class="btn" id="td-fc-btn">Flashcards (${counts.flashcards_due || 0})</button>
+          <button class="btn" id="td-games-btn">Games</button>
           <button class="btn-primary" id="td-start-btn">${daily.total ? 'Start First Question →' : 'Explore Questions'}</button>
         </div>
       </div>
       <div class="deck-progress-bar mt-3"><div class="deck-progress-fill" style="width:${pct}%;"></div></div>
     </div>
+
+    ${weakest ? `
+      <div class="plumi-targeted-banner">
+        <div>
+          <div style="font-weight:800;font-size:14px;">⚡ 10-Minute Targeted Session — ${escHtml(weakest.spec_code)} ${escHtml(weakest.short_name || weakest.name)}</div>
+          <div class="muted" style="font-size:12.5px;">${weakest.attempted_q ? `Current average: ${weakest.avg_pct}% (${weakest.attempted_q}/${weakest.total_q} attempted)` : `Unattempted topic · ${weakest.total_q} OCR past-paper questions waiting`}</div>
+        </div>
+        <div class="flex gap-2 wrap">
+          <button class="btn btn-sm" id="td-target-notes" data-topic="${escHtml(weakest.id)}">Notes</button>
+          <button class="btn-primary btn-sm" id="td-target-go" data-topic="${escHtml(weakest.id)}">Practise Topic →</button>
+        </div>
+      </div>
+    ` : ''}
 
     <div class="mb-2 flex items-center justify-between">
       <div>
@@ -76,6 +99,36 @@ export async function renderTodayView(container) {
     </div>
     <div class="grid-2 mb-3">${c2.map(renderCard).join('')}</div>
 
+    ${topicStats.length ? `
+      <div class="card mb-3">
+        <div class="flex items-center justify-between wrap gap-2 mb-2">
+          <div>
+            <div style="font-weight:750;font-size:15px;">OCR H446 Specification Mastery Map</div>
+            <div class="muted" style="font-size:12px;">Click any unit to drill past-paper questions on that spec point.</div>
+          </div>
+          <div class="plumi-mastery-legend">
+            <span><i class="plumi-mastery-dot plumi-tier-needs"></i>Needs work</span>
+            <span><i class="plumi-mastery-dot plumi-tier-rusty"></i>Rusty</span>
+            <span><i class="plumi-mastery-dot plumi-tier-dev"></i>Developing</span>
+            <span><i class="plumi-mastery-dot plumi-tier-strong"></i>Strong</span>
+            <span><i class="plumi-mastery-dot plumi-tier-unseen"></i>Unseen</span>
+          </div>
+        </div>
+        <div class="plumi-mastery-grid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px;">
+          ${topicStats.map((t) => {
+            const tier = computeMasteryTier(t.attempted_q, t.avg_pct);
+            return `
+              <button type="button" class="plumi-mastery-tile ${tier.cls}" data-map-topic="${escHtml(t.id)}" title="${escHtml(t.name)} — ${tier.label}">
+                <span class="pmt-code">${escHtml(t.spec_code)}</span>
+                <span class="pmt-name">${escHtml(t.short_name || t.name.replace(/^\d+\.\d+\.\d+[a-b]?\s*/, ''))}</span>
+                <span class="pmt-meta">${t.attempted_q ? `${t.avg_pct}% · ${t.attempted_q}/${t.total_q}` : `0/${t.total_q}`}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    ` : ''}
+
     <div class="card">
       <div style="font-weight:650;margin-bottom:8px;">Quick Launch</div>
       <div class="flex wrap gap-2">
@@ -91,6 +144,10 @@ export async function renderTodayView(container) {
   container.querySelector('#open-wrong-btn')?.addEventListener('click', () => navigate('sunday'));
   container.querySelector('#td-notes-btn')?.addEventListener('click', () => navigate('notes'));
   container.querySelector('#td-fc-btn')?.addEventListener('click', () => navigate('flashcards'));
+  container.querySelector('#td-games-btn')?.addEventListener('click', () => navigate('games'));
+  container.querySelector('#td-target-notes')?.addEventListener('click', (e) => navigate('notes', { topicId: e.currentTarget.dataset.topic }));
+  container.querySelector('#td-target-go')?.addEventListener('click', (e) => navigate('explore', { topic: e.currentTarget.dataset.topic }));
+  container.querySelectorAll('[data-map-topic]').forEach((b) => b.addEventListener('click', () => navigate('explore', { topic: b.dataset.mapTopic })));
   container.querySelector('#ql-explore')?.addEventListener('click', () => navigate('explore'));
   container.querySelector('#ql-papers')?.addEventListener('click', () => navigate('papers'));
   container.querySelector('#ql-tb')?.addEventListener('click', () => navigate('textbooks'));

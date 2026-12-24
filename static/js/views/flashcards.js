@@ -1,12 +1,16 @@
-import { api, closeModal, escHtml, formatMarkdownMath, openModal, refreshBootstrap, renderMathIn, toast } from '../app.js';
+import { api, closeModal, downloadBlobFile, escHtml, formatMarkdownMath, openModal, refreshBootstrap, renderMathIn, toast } from '../app.js';
+
+let fcKeyHandler = null;
 
 export async function renderFlashcardsView(container, params = {}) {
+  if (fcKeyHandler) { document.removeEventListener('keydown', fcKeyHandler); fcKeyHandler = null; }
   let tab = (params.chapter || params.topic) ? 'study' : 'decks';
   let activeChapter = params.chapter || null;
   let activeTopic = params.topic || '';
   let practiceAll = false;
   let deckSearch = '';
   let dueQueue = [];
+  let sessionHistory = [];
   let flipped = false;
 
   const decksRes = await api('/api/flashcards/decks');
@@ -22,6 +26,7 @@ export async function renderFlashcardsView(container, params = {}) {
     qs.set('limit', '80');
     const res = await api(`/api/flashcards/due?${qs.toString()}`);
     dueQueue = res.items || [];
+    sessionHistory = [];
     flipped = false;
   };
 
@@ -42,7 +47,10 @@ export async function renderFlashcardsView(container, params = {}) {
           <button class="tab-btn ${tab === 'study' ? 'active' : ''}" data-tab="study">Study (${dueQueue.length || totalDue})</button>
           <button class="tab-btn ${tab === 'browse' ? 'active' : ''}" data-tab="browse">Search All Cards</button>
         </div>
-        <button class="btn-primary btn-sm" id="new-fc-btn">+ New Card</button>
+        <div class="flex gap-2 wrap">
+          <button class="btn btn-sm" id="imp-exp-fc-btn">⇄ Import / Export</button>
+          <button class="btn-primary btn-sm" id="new-fc-btn">+ New Card</button>
+        </div>
       </div>
 
       ${tab === 'decks' ? `
@@ -105,7 +113,12 @@ export async function renderFlashcardsView(container, params = {}) {
           </div>
         ` : `
           <div class="flashcard-stage">
-            <div class="flashcard-face" style="padding:26px;">
+            <div class="plumi-progress-squares" title="Session progress squares (red=Again, amber=Hard, teal=Good, blue=Easy)">
+              ${sessionHistory.slice(-24).map((h, i) => `<span class="plumi-psq g${h.grade}">${i + 1}</span>`).join('')}
+              <span class="plumi-psq current">${sessionHistory.length + 1}</span>
+              ${Array.from({ length: Math.min(18, Math.max(0, dueQueue.length - 1)) }, (_, i) => `<span class="plumi-psq">${sessionHistory.length + i + 2}</span>`).join('')}
+            </div>
+            <div class="flashcard-face plumi-index-card" style="padding:26px;">
               <div class="flex items-center justify-between wrap gap-2 mb-2">
                 <div class="badge-row">
                   <span class="badge blue">Ch ${cur.chapter_num || '—'} · ${escHtml(cur.spec_code || '')}</span>
@@ -181,11 +194,13 @@ export async function renderFlashcardsView(container, params = {}) {
     });
     container.querySelector('#fc-flip-btn')?.addEventListener('click', () => { flipped = true; render(); });
     container.querySelectorAll('[data-grade]').forEach((b) => b.addEventListener('click', async () => {
+      const grade = Number(b.dataset.grade);
       await api(`/api/flashcards/${encodeURIComponent(cur.id)}/review`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ grade: Number(b.dataset.grade) }),
+        body: JSON.stringify({ grade }),
       });
+      sessionHistory.push({ id: cur.id, grade });
       dueQueue.shift();
       flipped = false;
       await refreshBootstrap();
@@ -222,6 +237,88 @@ export async function renderFlashcardsView(container, params = {}) {
       loadBrowse('');
       container.querySelector('#fc-browse-search')?.addEventListener('input', (e) => loadBrowse(e.target.value));
     }
+
+    if (fcKeyHandler) { document.removeEventListener('keydown', fcKeyHandler); fcKeyHandler = null; }
+    fcKeyHandler = (e) => {
+      if (tab !== 'study' || !dueQueue.length) return;
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.code === 'Space' && !flipped) {
+        e.preventDefault();
+        container.querySelector('#fc-flip-btn')?.click();
+      } else if (flipped && ['1', '2', '3', '4'].includes(e.key)) {
+        e.preventDefault();
+        container.querySelector(`[data-grade="${e.key}"]`)?.click();
+      }
+    };
+    document.addEventListener('keydown', fcKeyHandler);
+
+    container.querySelector('#imp-exp-fc-btn')?.addEventListener('click', () => {
+      openModal('Import / Export Flashcards (Quizlet · Anki TSV · CSV)', `
+        <div class="mb-3">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Import cards (one card per line)</div>
+          <div class="muted" style="font-size:12px;margin-bottom:6px;">Supports Quizlet / Anki tab-separated (<code>front⇥back</code>), semicolon, pipe (<code>|</code>), or CSV.</div>
+          <div class="grid-2 mb-2" style="gap:8px;">
+            <input id="imp-ch" type="number" min="1" max="64" value="${activeChapter || 1}" placeholder="Chapter (1-64)" />
+            <input id="imp-topic" type="text" value="${escHtml(activeTopic || 'cs_1_1_1')}" placeholder="Topic ID (e.g. cs_1_1_1)" />
+          </div>
+          <textarea id="imp-raw" rows="6" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:12px;" placeholder="What is the Program Counter?\tHolds the memory address of the next instruction to be fetched."></textarea>
+          <div class="flex justify-between items-center mt-2">
+            <span class="muted" id="imp-preview" style="font-size:12px;">0 cards detected</span>
+            <button type="button" class="btn-primary btn-sm" id="imp-do-btn">Import Cards</button>
+          </div>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+        <div class="flex items-center justify-between wrap gap-2">
+          <span style="font-weight:700;font-size:13px;">Export deck backup</span>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-sm" id="exp-tsv-btn">⬇ Export TSV (Anki/Quizlet)</button>
+            <button type="button" class="btn btn-sm" id="exp-json-btn">⬇ Export JSON</button>
+          </div>
+        </div>
+      `);
+      const parseLines = (txt) => txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((line) => {
+        for (const sep of ['\t', '|', ';', ',']) {
+          if (line.includes(sep)) {
+            const idx = line.indexOf(sep);
+            return { front: line.slice(0, idx).trim(), back: line.slice(idx + 1).trim() };
+          }
+        }
+        return null;
+      }).filter((x) => x && x.front && x.back);
+
+      document.getElementById('imp-raw')?.addEventListener('input', (e) => {
+        const cnt = parseLines(e.target.value).length;
+        const p = document.getElementById('imp-preview');
+        if (p) p.textContent = `${cnt} card${cnt === 1 ? '' : 's'} detected`;
+      });
+      document.getElementById('imp-do-btn')?.addEventListener('click', async () => {
+        const items = parseLines(document.getElementById('imp-raw').value);
+        if (!items.length) { toast('Paste at least 1 valid front/back line.', true); return; }
+        const ch = Number(document.getElementById('imp-ch').value || 1);
+        const tp = document.getElementById('imp-topic').value || 'cs_1_1_1';
+        for (const it of items.slice(0, 120)) {
+          await api('/api/flashcards', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chapter_num: ch, topic: tp, front_content: it.front, back_content: it.back }),
+          });
+        }
+        closeModal();
+        await refreshBootstrap();
+        toast(`Imported ${items.length} flashcard${items.length === 1 ? '' : 's'}!`);
+        renderFlashcardsView(container, params);
+      });
+      document.getElementById('exp-tsv-btn')?.addEventListener('click', async () => {
+        const all = await api('/api/flashcards');
+        const tsv = (all.items || []).map((c) => `${String(c.front_content || '').replace(/[\t\r\n]+/g, ' ')}\t${String(c.back_content || '').replace(/[\t\r\n]+/g, ' ')}`).join('\n');
+        downloadBlobFile(new Blob([tsv], { type: 'text/tab-separated-values;charset=utf-8' }), 'kcompsci_flashcards.tsv');
+      });
+      document.getElementById('exp-json-btn')?.addEventListener('click', async () => {
+        const all = await api('/api/flashcards');
+        downloadBlobFile(new Blob([JSON.stringify(all.items || [], null, 2)], { type: 'application/json' }), 'kcompsci_flashcards.json');
+      });
+    });
 
     container.querySelector('#new-fc-btn')?.addEventListener('click', () => {
       openModal('New Custom Flashcard', `

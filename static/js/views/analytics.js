@@ -1,4 +1,5 @@
 import { api, escHtml, navigate, openQuestionInSolve } from '../app.js';
+import { computeMasteryTier } from '../plumi_widgets.js';
 
 export async function renderAnalyticsView(container) {
   const data = await api('/api/analytics');
@@ -36,8 +37,36 @@ export async function renderAnalyticsView(container) {
         ` : ''}
       </div>
 
+      <div class="card mb-3">
+        <div class="flex items-center justify-between wrap gap-2 mb-3">
+          <div>
+            <div style="font-weight:750;font-size:16px;">4-Tier Specification Mastery Map (All 24 Subtopics)</div>
+            <div class="muted" style="font-size:12.5px;">Click any topic tile to practise past-paper questions on that OCR unit.</div>
+          </div>
+          <div class="plumi-mastery-legend">
+            <span><i class="plumi-mastery-dot plumi-tier-needs"></i>Needs work (&lt;50%)</span>
+            <span><i class="plumi-mastery-dot plumi-tier-rusty"></i>Rusty (50–69%)</span>
+            <span><i class="plumi-mastery-dot plumi-tier-dev"></i>Developing (70–84%)</span>
+            <span><i class="plumi-mastery-dot plumi-tier-strong"></i>Strong (85%+)</span>
+            <span><i class="plumi-mastery-dot plumi-tier-unseen"></i>Unseen</span>
+          </div>
+        </div>
+        <div class="plumi-mastery-grid mb-3">
+          ${(data.topic_stats || []).map((t) => {
+            const tier = computeMasteryTier(t.attempted_q, t.avg_pct);
+            return `
+              <button type="button" class="plumi-mastery-tile ${tier.cls}" data-open-exp-topic="${escHtml(t.id)}">
+                <span class="pmt-code">${escHtml(t.spec_code)} · ${t.track === 'comp_01' ? 'C1' : 'C2'}</span>
+                <span class="pmt-name">${escHtml(t.short_name || t.name.replace(/^\d+\.\d+\.\d+[a-b]?\s*/, ''))}</span>
+                <span class="pmt-meta">${t.attempted_q ? `${t.avg_pct}% · ${t.attempted_q}/${t.total_q}` : `Unseen · ${t.total_q} Qs`}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
       <div class="card">
-        <div style="font-weight:650;font-size:16px;margin-bottom:10px;">Subtopic Mastery Heatmap (All 24 Spec Subtopics)</div>
+        <div style="font-weight:650;font-size:16px;margin-bottom:10px;">Detailed Subtopic Breakdown</div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Spec</th><th>Subtopic</th><th>Component</th><th>Progress</th><th>Avg Score</th><th></th></tr></thead>
@@ -61,6 +90,7 @@ export async function renderAnalyticsView(container) {
     container.querySelector('#an-paper-select')?.addEventListener('change', (e) => { selPaperId = e.target.value; render(); });
     container.querySelectorAll('[data-open-qid]').forEach((b) => b.addEventListener('click', () => openQuestionInSolve(b.dataset.openQid, { sourceMode: 'matrix' })));
     container.querySelectorAll('[data-open-note]').forEach((b) => b.addEventListener('click', () => navigate('notes', { topicId: b.dataset.openNote })));
+    container.querySelectorAll('[data-open-exp-topic]').forEach((b) => b.addEventListener('click', () => navigate('explore', { topic: b.dataset.openExpTopic })));
   };
   render();
 }

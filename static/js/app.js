@@ -13,6 +13,8 @@ import { renderPapersView } from './views/papers.js';
 import { renderTimedExamView } from './views/timed_exam.js';
 import { renderAnalyticsView } from './views/analytics.js';
 import { renderToolsView } from './views/tools.js';
+import { renderGamesView } from './views/games.js';
+import { initPlumiShell } from './plumi_widgets.js';
 
 export const state = {
   bootstrap: null,
@@ -386,6 +388,7 @@ const VIEW_TITLES = {
   sunday: 'Wrong Bank',
   completed: 'Done & Notes',
   flashcards: 'Flashcards (64 Chapters)',
+  games: 'Revision Mini-Games',
   explore: 'Questions by Topic',
   notes: 'OCR H446 Spec Notes',
   textbooks: 'PG Online Textbook',
@@ -401,6 +404,7 @@ const VIEW_RENDERERS = {
   sunday: renderSundayView,
   completed: renderCompletedView,
   flashcards: renderFlashcardsView,
+  games: renderGamesView,
   explore: renderExploreView,
   notes: renderNotesView,
   textbooks: renderTextbooksView,
@@ -514,6 +518,8 @@ function openQuickFind() {
 }
 
 async function init() {
+  if (window.__kcompsciAppBooted) return;
+  window.__kcompsciAppBooted = true;
   await initOfflineEngine();
   loadViewStates();
 
@@ -524,10 +530,11 @@ async function init() {
     if (a) a.href = kmUrl;
   });
 
-  // Always default to clean Light Studio unless user explicitly switched
+  // Always default to clean Light Notebook Studio unless user explicitly switched
   let savedTheme = 'light';
   try { savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light'; } catch (_) {}
   applyTheme(savedTheme);
+  initPlumiShell({ appKey: 'kcompsci', defaultCalcMode: 'basen' });
 
   const toggleTheme = () => {
     const next = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
