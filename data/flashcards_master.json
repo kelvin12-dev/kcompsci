@@ -2427,8 +2427,8 @@
     "chapter_title": "Introduction to SQL",
     "a_level_only": false,
     "source_tag": "OCR MS + Textbook",
-    "front_content": "Name **4 SQL aggregate functions**.",
-    "back_content": "- `COUNT()`, `SUM()`, `AVG()`, `MAX()`, `MIN()`."
+    "front_content": "Which **SQL wildcards** and **subquery** form are required by OCR Appendix 5d?",
+    "back_content": "- Wildcards **`*`** (all columns) and **`%`** (zero or more chars with `LIKE`).\n- **Nested `SELECT`** subqueries inside `WHERE`."
   },
   {
     "master_id": "fc_ch18_07",
@@ -3844,8 +3844,8 @@
     "chapter_title": "ASCII and Unicode",
     "a_level_only": false,
     "source_tag": "OCR MS + Textbook",
-    "front_content": "How does **Unicode** solve ASCII's limitation?",
-    "back_content": "- Uses **16–32 bits (or variable UTF-8)** giving millions of unique code points covering **all world scripts, maths symbols & emojis** [2]."
+    "front_content": "How does **UNICODE** solve ASCII's limitation?",
+    "back_content": "- Uses **16–32 bits per character** giving far more unique binary codes covering **all world alphabets, symbols & emojis** [2]."
   },
   {
     "master_id": "fc_ch29_04",
@@ -3857,8 +3857,8 @@
     "chapter_title": "ASCII and Unicode",
     "a_level_only": false,
     "source_tag": "OCR MS + Textbook",
-    "front_content": "How is **Unicode** backwards-compatible with **ASCII**?",
-    "back_content": "- The **first 128 code points** of Unicode (and 1-byte UTF-8 chars) are **identical to standard ASCII** [1]."
+    "front_content": "How is **UNICODE** backwards-compatible with **ASCII**?",
+    "back_content": "- The **first 128 code points** of UNICODE are **identical to standard 7-bit ASCII** [1]."
   },
   {
     "master_id": "fc_ch29_05",
@@ -3870,8 +3870,8 @@
     "chapter_title": "ASCII and Unicode",
     "a_level_only": false,
     "source_tag": "OCR MS + Textbook",
-    "front_content": "What is the main drawback of **fixed-width Unicode (UTF-32)** over ASCII?",
-    "back_content": "- **Uses more bits per character** (4× ASCII) ⇒ **larger file sizes / memory / bandwidth**."
+    "front_content": "What is the main drawback of **UNICODE** compared with **ASCII**?",
+    "back_content": "- **Uses more bits per character** (16–32 bits vs 7/8 bits) ⇒ **larger file sizes, memory & bandwidth** [1]."
   },
   {
     "master_id": "fc_ch29_06",
@@ -3922,8 +3922,8 @@
     "chapter_title": "ASCII and Unicode",
     "a_level_only": false,
     "source_tag": "OCR MS + Textbook",
-    "front_content": "Why is **UTF-8** the dominant encoding on the web?",
-    "back_content": "- **Variable-length (1–4 bytes):** English text takes **only 1 byte** (ASCII-sized), while still supporting every Unicode character."
+    "front_content": "Compare **total unique characters** in 7-bit ASCII vs 8-bit extended ASCII vs 16-bit UNICODE.",
+    "back_content": "- **7-bit ASCII:** $2^7 = 128$ chars.\n- **8-bit extended ASCII:** $2^8 = 256$ chars.\n- **16-bit UNICODE:** $2^{16} = 65{,}536$ chars."
   },
   {
     "master_id": "fc_ch29_10",
@@ -6431,8 +6431,8 @@
     "chapter_title": "Thinking ahead",
     "a_level_only": false,
     "source_tag": "OCR MS + Textbook",
-    "front_content": "What is **memoisation**?",
-    "back_content": "- Caching return values of expensive **pure function calls** (e.g. recursive Fibonacci) so repeated inputs return in $O(1)$!"
+    "front_content": "Give **2 examples** of **preconditions** for standard data-structure operations.",
+    "back_content": "- **`pop()` on a stack:** stack must **not be empty** (avoids underflow).\n- **`enqueue()` on a queue:** queue must **not be full** (avoids overflow)."
   },
   {
     "master_id": "fc_ch49_01",

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kcompsci-pwa-20261224000304';
+const CACHE_NAME = 'kcompsci-pwa-20261224112942';
 const SHELL_URLS = [
   './',
   'index.html',

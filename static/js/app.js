@@ -166,23 +166,45 @@ export function openImageLightbox(src, title = 'Scan') {
 
 function inlineFormat(raw) {
   let s = escHtml(raw);
+  // Markdown inline images (rare; block images handled separately)
+  s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => `<img src="${escHtml(resolveScanUrl(src))}" alt="${escHtml(alt)}" class="question-crop-img q-inline-img" />`);
   // Inline code
   s = s.replace(/`([^`]+)`/g, (_, code) => `<code class="cs-inline-code">${code}</code>`);
-  // Bold & italic
+  // Bold & italic (protect literal A* so it never opens an italic span across prose)
+  s = s.replace(/\bA\*(?![A-Za-z0-9])/g, 'A@@AST@@');
   s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+  s = s.replace(/A@@AST@@/g, 'A*');
   return s;
 }
+
+const CODE_LANG_LABELS = {
+  pseudocode: 'OCR Pseudocode (ERL)',
+  sql: 'SQL (Appendix 5d)',
+  lmc: 'LMC Assembly',
+  html: 'HTML / CSS / JS',
+  css: 'CSS (Appendix 5d)',
+  js: 'JavaScript (Appendix 5d)',
+  javascript: 'JavaScript (Appendix 5d)',
+  python: 'Python',
+  text: 'Trace / Reference',
+};
 
 export function formatMarkdownMath(src = '') {
   const text = String(src || '');
   if (!text.trim()) return '';
-  // Extract fenced code blocks first
+  // Extract fenced code blocks AND trusted inline SVG diagrams before escHtml
   const codeBlocks = [];
-  let work = text.replace(/```([a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/g, (_, lang, code) => {
+  const svgBlocks = [];
+  let work = text.replace(/^[ \t]*```([a-zA-Z0-9_-]*)[ \t]*\r?\n([\s\S]*?)^[ \t]*```[ \t]*$/gm, (_, lang, code) => {
     const idx = codeBlocks.length;
-    codeBlocks.push({ lang: lang || 'pseudocode', code: code.replace(/\r?\n$/, '') });
+    codeBlocks.push({ lang: (lang || 'pseudocode').toLowerCase(), code: code.replace(/\r?\n$/, '') });
     return `\n@@CS_CODE_${idx}@@\n`;
+  });
+  work = work.replace(/<svg\b[^>]*>[\s\S]*?<\/svg>/gi, (svgHtml) => {
+    const idx = svgBlocks.length;
+    svgBlocks.push(svgHtml);
+    return `\n@@CS_SVG_${idx}@@\n`;
   });
 
   const lines = work.split(/\r?\n/);
@@ -206,7 +228,26 @@ export function formatMarkdownMath(src = '') {
       closeList();
       closeTable();
       const cb = codeBlocks[Number(codeM[1])];
-      out.push(`<pre class="cs-code-block" data-lang="${escHtml(cb.lang)}"><code>${escHtml(cb.code)}</code></pre>`);
+      const lbl = CODE_LANG_LABELS[cb.lang] || cb.lang.toUpperCase();
+      out.push(
+        `<div class="cs-code-wrap"><div class="cs-code-hdr"><span>${escHtml(lbl)}</span><button type="button" class="copy-code-btn">Copy</button></div><pre class="cs-code-block" data-lang="${escHtml(cb.lang)}"><code>${escHtml(cb.code)}</code></pre></div>`
+      );
+      continue;
+    }
+
+    const svgM = /^@@CS_SVG_(\d+)@@$/.exec(trimmed);
+    if (svgM) {
+      closeList();
+      closeTable();
+      out.push(`<div class="note-diagram-wrap">${svgBlocks[Number(svgM[1])]}</div>`);
+      continue;
+    }
+
+    const imgM = /^!\[([^\]]*)\]\(([^)]+)\)$/.exec(trimmed);
+    if (imgM) {
+      closeList();
+      closeTable();
+      out.push(`<div class="q-inline-diagram"><img src="${escHtml(resolveScanUrl(imgM[2]))}" alt="${escHtml(imgM[1])}" class="question-crop-img q-inline-img" /></div>`);
       continue;
     }
 
@@ -239,12 +280,22 @@ export function formatMarkdownMath(src = '') {
       closeTable();
     }
 
-    // Callout boxes: > **Examiner Trap:** ... or > **Mark Scheme:** ...
+    // Callout boxes: Examiner Trap / Worked Example / Mark Scheme
+    // Recursively render inner markdown so tables, code blocks, and lists inside callouts look crisp!
     if (trimmed.startsWith('>')) {
       closeList();
-      const body = trimmed.replace(/^>\s*/, '');
-      const isTrap = /trap|do not accept|avoid|common error|misconception/i.test(body);
-      out.push(`<div class="${isTrap ? 'trap-callout' : 'ms-callout'}">${inlineFormat(body)}</div>`);
+      const callLines = [trimmed.replace(/^>\s?/, '')];
+      while (i + 1 < lines.length && lines[i + 1].trim().startsWith('>')) {
+        i += 1;
+        callLines.push(lines[i].trim().replace(/^>\s?/, ''));
+      }
+      const fullBody = callLines.join('\n');
+      const head = fullBody.slice(0, 90);
+      const isTrap = /examiner trap|do not accept|avoid|common error|misconception|warning/i.test(head);
+      const isEx = /worked example|worked trace|step-by-step|dry-run|trace:|walkthrough/i.test(head);
+      const cls = isTrap ? 'trap-callout' : (isEx ? 'example-callout' : 'ms-callout');
+      const innerHtml = fullBody.trim() ? formatMarkdownMath(fullBody) : '';
+      out.push(`<div class="${cls}">${innerHtml}</div>`);
       continue;
     }
 
@@ -277,6 +328,25 @@ export function formatMarkdownMath(src = '') {
   closeList();
   closeTable();
   return out.join('\n');
+}
+
+export function wireCodeCopyButtons(root) {
+  if (!root) return;
+  root.querySelectorAll('.copy-code-btn').forEach((btn) => {
+    if (btn.dataset.wired) return;
+    btn.dataset.wired = '1';
+    btn.addEventListener('click', async () => {
+      const codeEl = btn.closest('.cs-code-wrap')?.querySelector('code');
+      if (!codeEl) return;
+      try {
+        await navigator.clipboard.writeText(codeEl.textContent || '');
+        btn.textContent = 'Copied ✓';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+      } catch (_) {
+        toast('Could not copy code.', true);
+      }
+    });
+  });
 }
 
 export function renderMathIn(el) {

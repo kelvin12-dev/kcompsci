@@ -13,13 +13,17 @@ export async function renderPapersView(container) {
   let viewMode = 'table';
   let pTrack = '';
   let pSearch = '';
-  let genTitle = 'OCR H446 Custom Practice Paper';
+  let genTitle = 'Practice Paper – Computer systems';
+  let genQual = 'A Level Computer Science';
+  let genPaperCode = 'H446/01';
+  let genDuration = '';
   let genTrack = 'comp_01';
   let genTopics = new Set();
   let genCount = 8;
   let genIncludeMs = true;
   let genWorkSpace = true;
   let previewItems = [];
+  let selectedPreviewIds = new Set();
 
   const render = () => {
     const filteredPapers = papers.filter((p) => {
@@ -94,11 +98,23 @@ export async function renderPapersView(container) {
         </div>
       ` : `
         <div class="card mb-3">
-          <div style="font-weight:650;font-size:16px;margin-bottom:10px;">Build Custom OCR CS Topic Paper</div>
+          <div style="font-weight:650;font-size:16px;margin-bottom:4px;">Build Authentic OCR H446 / H046 Practice Paper</div>
+          <div class="muted" style="font-size:12.5px;margin-bottom:12px;">Vector 1:1 OCR exam layout with authentic cover page, original dotted writing lines, boxes, tables, diagrams, ADDITIONAL ANSWER SPACE lined page &amp; landscape mark scheme appendix.</div>
           <div class="grid-3" style="gap:10px;">
             <div>
-              <label style="font-size:12px;font-weight:600;">Paper Title</label>
+              <label style="font-size:12px;font-weight:600;">Paper Title / Session</label>
               <input id="gen-title" type="text" value="${escHtml(genTitle)}" style="width:100%;margin-top:4px;" />
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:600;">Qualification</label>
+              <select id="gen-qual" style="width:100%;margin-top:4px;">
+                <option value="A Level Computer Science" ${genQual === 'A Level Computer Science' ? 'selected' : ''}>A Level Computer Science</option>
+                <option value="AS Level Computer Science" ${genQual === 'AS Level Computer Science' ? 'selected' : ''}>AS Level Computer Science</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:600;">Paper Code</label>
+              <input id="gen-code" type="text" value="${escHtml(genPaperCode)}" placeholder="H446/01" style="width:100%;margin-top:4px;" />
             </div>
             <div>
               <label style="font-size:12px;font-weight:600;">Component</label>
@@ -108,36 +124,64 @@ export async function renderPapersView(container) {
               </select>
             </div>
             <div>
+              <label style="font-size:12px;font-weight:600;">Time Allowed (blank = auto from marks)</label>
+              <input id="gen-dur" type="text" value="${escHtml(genDuration)}" placeholder="e.g. 1 hour 30 minutes" style="width:100%;margin-top:4px;" />
+            </div>
+            <div>
               <label style="font-size:12px;font-weight:600;">Questions</label>
               <input id="gen-count" type="number" min="1" max="30" value="${genCount}" style="width:100%;margin-top:4px;" />
             </div>
           </div>
           <div class="mt-3">
-            <div style="font-size:12px;font-weight:600;margin-bottom:6px;">Select Spec Subtopics (leave empty for all):</div>
+            <div class="flex items-center justify-between wrap gap-2 mb-1">
+              <div style="font-size:12px;font-weight:600;">Select Spec Subtopics (${genTopics.size ? `${genTopics.size} selected` : 'all topics'}):</div>
+              <div class="flex gap-1">
+                <button type="button" class="btn-ghost btn-sm" id="gen-topics-all">Select All</button>
+                <button type="button" class="btn-ghost btn-sm" id="gen-topics-clear">Clear</button>
+              </div>
+            </div>
             <div class="flex wrap gap-1">
               ${allTopics.filter((t) => t.track === genTrack).map((t) => `
-                <button type="button" class="btn btn-sm ${genTopics.has(t.id) ? 'btn-primary' : ''}" data-gt="${escHtml(t.id)}">${escHtml(t.spec_code)}</button>
+                <button type="button" class="btn btn-sm ${genTopics.has(t.id) ? 'btn-primary' : ''}" data-gt="${escHtml(t.id)}" title="${escHtml(t.name)}">${escHtml(t.spec_code)}</button>
               `).join('')}
             </div>
           </div>
           <div class="flex items-center justify-between wrap gap-2 mt-3">
             <div class="flex gap-3 wrap" style="font-size:12.5px;">
-              <label><input type="checkbox" id="gen-ms" ${genIncludeMs ? 'checked' : ''} /> Append Official Mark Scheme</label>
-              <label><input type="checkbox" id="gen-ws" ${genWorkSpace ? 'checked' : ''} /> OCR Dotted Working Lines</label>
+              <label><input type="checkbox" id="gen-ws" ${genWorkSpace ? 'checked' : ''} /> Original Exam Writing Space (Exact OG Question Layout, Dotted Lines &amp; Boxes)</label>
+              <label><input type="checkbox" id="gen-ms" ${genIncludeMs ? 'checked' : ''} /> Append Landscape Official Mark Scheme</label>
             </div>
             <div class="flex gap-2">
               <button class="btn" id="gen-preview-btn">Preview Questions</button>
-              <button class="btn-primary" id="gen-pdf-btn">Download PDF</button>
-              ${previewItems.length ? `<button class="btn" id="gen-sit-btn">Sit Preview Online</button>` : ''}
+              <button class="btn-primary" id="gen-pdf-btn">Download Authentic OCR PDF</button>
+              ${previewItems.length ? `<button class="btn" id="gen-sit-btn">Sit Selected Online</button>` : ''}
             </div>
           </div>
         </div>
         ${previewItems.length ? `
           <div class="card">
-            <div style="font-weight:650;margin-bottom:8px;">Preview (${previewItems.length} questions · ${previewItems.reduce((a, q) => a + (q.marks || 0), 0)} marks)</div>
-            <ol style="margin:0 0 0 18px;font-size:13.5px;line-height:1.7;">
-              ${previewItems.map((q) => `<li><strong>${escHtml(q.title)}</strong> — ${escHtml(q.spec_code)} (${q.marks}m)</li>`).join('')}
-            </ol>
+            <div class="flex items-center justify-between wrap gap-2 mb-2">
+              <div style="font-weight:650;">Preview (${selectedPreviewIds.size}/${previewItems.length} included · ${previewItems.filter((x) => selectedPreviewIds.has(x.id)).reduce((a, q) => a + (q.marks || 0), 0)} marks)</div>
+              <div class="flex gap-1">
+                <button class="btn-ghost btn-sm" id="prev-sel-all">Select All</button>
+                <button class="btn-ghost btn-sm" id="prev-sel-none">Deselect All</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${previewItems.map((q, idx) => `
+                <div class="flex items-center justify-between gap-2" style="padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-alt,#faf9f6);font-size:13px;">
+                  <label class="flex items-center gap-2" style="cursor:pointer;flex:1;">
+                    <input type="checkbox" data-prev-chk="${escHtml(q.id)}" ${selectedPreviewIds.has(q.id) ? 'checked' : ''} />
+                    <span><strong>Q${idx + 1}${q.is_extended_response ? '*' : ''}.</strong> ${escHtml(q.title)} — <span class="badge">${escHtml(q.spec_code)}</span> <span class="muted">(${q.marks}m)</span></span>
+                  </label>
+                  <div class="flex gap-1">
+                    <button type="button" class="btn-ghost btn-sm" data-prev-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                    <button type="button" class="btn-ghost btn-sm" data-prev-dn="${idx}" ${idx === previewItems.length - 1 ? 'disabled' : ''}>↓</button>
+                    <button type="button" class="btn-ghost btn-sm" data-prev-rm="${idx}">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
           </div>
         ` : ''}
       `}
@@ -156,13 +200,51 @@ export async function renderPapersView(container) {
     container.querySelectorAll('[data-sit-pid]').forEach((b) => b.addEventListener('click', () => navigate('timed_exam', { paperId: b.dataset.sitPid })));
 
     container.querySelector('#gen-title')?.addEventListener('input', (e) => { genTitle = e.target.value; });
-    container.querySelector('#gen-track')?.addEventListener('change', (e) => { genTrack = e.target.value; genTopics.clear(); render(); });
+    container.querySelector('#gen-qual')?.addEventListener('change', (e) => {
+      genQual = e.target.value;
+      genPaperCode = genQual.startsWith('AS') ? (genTrack === 'comp_02' ? 'H046/02' : 'H046/01') : (genTrack === 'comp_02' ? 'H446/02' : 'H446/01');
+      render();
+    });
+    container.querySelector('#gen-code')?.addEventListener('input', (e) => { genPaperCode = e.target.value; });
+    container.querySelector('#gen-dur')?.addEventListener('input', (e) => { genDuration = e.target.value; });
+    container.querySelector('#gen-track')?.addEventListener('change', (e) => {
+      genTrack = e.target.value;
+      genTopics.clear();
+      genPaperCode = genQual.startsWith('AS') ? (genTrack === 'comp_02' ? 'H046/02' : 'H046/01') : (genTrack === 'comp_02' ? 'H446/02' : 'H446/01');
+      genTitle = genTrack === 'comp_02' ? 'Practice Paper – Algorithms & programming' : 'Practice Paper – Computer systems';
+      render();
+    });
     container.querySelector('#gen-count')?.addEventListener('input', (e) => { genCount = Number(e.target.value || 8); });
     container.querySelector('#gen-ms')?.addEventListener('change', (e) => { genIncludeMs = e.target.checked; });
     container.querySelector('#gen-ws')?.addEventListener('change', (e) => { genWorkSpace = e.target.checked; });
+    container.querySelector('#gen-topics-all')?.addEventListener('click', () => {
+      allTopics.filter((t) => t.track === genTrack).forEach((t) => genTopics.add(t.id));
+      render();
+    });
+    container.querySelector('#gen-topics-clear')?.addEventListener('click', () => { genTopics.clear(); render(); });
     container.querySelectorAll('[data-gt]').forEach((b) => b.addEventListener('click', () => {
       const id = b.dataset.gt;
       if (genTopics.has(id)) genTopics.delete(id); else genTopics.add(id);
+      render();
+    }));
+    container.querySelector('#prev-sel-all')?.addEventListener('click', () => { previewItems.forEach((x) => selectedPreviewIds.add(x.id)); render(); });
+    container.querySelector('#prev-sel-none')?.addEventListener('click', () => { selectedPreviewIds.clear(); render(); });
+    container.querySelectorAll('[data-prev-chk]').forEach((cb) => cb.addEventListener('change', () => {
+      if (cb.checked) selectedPreviewIds.add(cb.dataset.prevChk); else selectedPreviewIds.delete(cb.dataset.prevChk);
+      render();
+    }));
+    container.querySelectorAll('[data-prev-up]').forEach((b) => b.addEventListener('click', () => {
+      const i = Number(b.dataset.prevUp);
+      if (i > 0) { [previewItems[i - 1], previewItems[i]] = [previewItems[i], previewItems[i - 1]]; render(); }
+    }));
+    container.querySelectorAll('[data-prev-dn]').forEach((b) => b.addEventListener('click', () => {
+      const i = Number(b.dataset.prevDn);
+      if (i < previewItems.length - 1) { [previewItems[i + 1], previewItems[i]] = [previewItems[i], previewItems[i + 1]]; render(); }
+    }));
+    container.querySelectorAll('[data-prev-rm]').forEach((b) => b.addEventListener('click', () => {
+      const i = Number(b.dataset.prevRm);
+      selectedPreviewIds.delete(previewItems[i].id);
+      previewItems.splice(i, 1);
       render();
     }));
     container.querySelector('#gen-preview-btn')?.addEventListener('click', async () => {
@@ -172,30 +254,43 @@ export async function renderPapersView(container) {
         body: JSON.stringify({ track: genTrack, topics: [...genTopics], count: genCount }),
       });
       previewItems = r.items || [];
+      selectedPreviewIds = new Set(previewItems.map((x) => x.id));
       render();
     });
     container.querySelector('#gen-pdf-btn')?.addEventListener('click', async () => {
-      let qids = previewItems.map((x) => x.id);
-      if (!qids.length) {
+      let qids = previewItems.filter((x) => selectedPreviewIds.has(x.id)).map((x) => x.id);
+      if (!previewItems.length) {
         const r = await api('/api/generate-pdf/preview', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ track: genTrack, topics: [...genTopics], count: genCount }),
         });
         previewItems = r.items || [];
+        selectedPreviewIds = new Set(previewItems.map((x) => x.id));
         qids = previewItems.map((x) => x.id);
       }
-      if (!qids.length) { toast('No questions matched.', true); return; }
-      toast('Building OCR CS PDF...');
+      if (!qids.length) { toast('No questions selected.', true); return; }
+      toast('Building authentic 1:1 OCR vector PDF...');
       const blob = await api('/api/generate-pdf', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: genTitle, question_ids: qids, preserve_order: true, include_solutions: genIncludeMs, working_space: genWorkSpace }),
+        body: JSON.stringify({
+          title: genTitle,
+          qualification: genQual,
+          paper_code: genPaperCode,
+          subtitle: genTrack === 'comp_02' ? 'Algorithms and programming' : 'Computer systems',
+          duration_label: genDuration,
+          question_ids: qids,
+          preserve_order: true,
+          include_solutions: genIncludeMs,
+          working_space: genWorkSpace,
+        }),
       });
       downloadBlobFile(blob, `${genTitle.replace(/[^a-z0-9_-]+/gi, '_')}.pdf`);
     });
     container.querySelector('#gen-sit-btn')?.addEventListener('click', () => {
-      navigate('timed_exam', { questionIds: previewItems.map((x) => x.id), title: genTitle, paperType: genTrack });
+      const qids = previewItems.filter((x) => selectedPreviewIds.has(x.id)).map((x) => x.id);
+      navigate('timed_exam', { questionIds: qids, title: genTitle, paperType: genTrack });
     });
   };
 

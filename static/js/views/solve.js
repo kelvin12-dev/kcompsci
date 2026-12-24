@@ -10,6 +10,7 @@ import {
   resolveScanUrl,
   toast,
   trackLabel,
+  wireCodeCopyButtons,
 } from '../app.js';
 import { copyImageUrlScreenshot } from '../screenshot_copy.js';
 
@@ -147,7 +148,10 @@ export async function renderSolveView(container, params = {}) {
       wrap.innerHTML = `<div class="question-canvas" style="display:flex;flex-direction:column;gap:12px;">${scanList.map((rel) => `<img src="${resolveScanUrl(rel)}" class="question-crop-img q-scan-img" alt="${escHtml(q.title)}" />`).join('')}</div>`;
       wrap.querySelectorAll('.q-scan-img').forEach((im) => im.addEventListener('click', () => openImageLightbox(im.src, q.title)));
     } else {
-      wrap.innerHTML = `<div class="notes-prose" style="padding:8px 4px;white-space:pre-wrap;">${escHtml(q.plain_text || 'No extracted text available.')}</div>`;
+      wrap.innerHTML = `<div class="notes-prose extracted-q-prose">${formatMarkdownMath(q.structured_markdown || q.latex_question || q.plain_text || 'No extracted text available.')}</div>`;
+      renderMathIn(wrap);
+      wireCodeCopyButtons(wrap);
+      wrap.querySelectorAll('.q-inline-img').forEach((im) => im.addEventListener('click', () => openImageLightbox(im.src, `${q.title} — Diagram`)));
     }
   };
 

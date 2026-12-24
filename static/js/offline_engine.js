@@ -325,62 +325,259 @@ function buildAnalytics() {
 
 async function buildClientPdf(questions, opts = {}) {
   const { PDFDocument, StandardFonts, rgb } = window.PDFLib;
+  const PAGE_W = 595.28;
+  const PAGE_H = 841.89;
+  const SLICE_X0 = 28.0;
+  const SLICE_X1 = 568.0;
+  const Q_TOP_Y = 58.0;
+  const Q_BOT_Y = 772.0;
+  const INTER_Q_GAP = 20.0;
+  const yTop = (topDownY) => PAGE_H - topDownY;
+
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
-  const p0 = doc.addPage([595.28, 841.89]);
-  p0.drawRectangle({ x: 45, y: 740, width: 505, height: 52, borderColor: rgb(0, 0, 0), borderWidth: 1.2 });
-  p0.drawText('OCR  ·  kcompsci Practice Paper', { x: 60, y: 762, size: 15, font: bold });
-  p0.drawText(String(opts.title || 'OCR CS Worksheet').slice(0, 56), { x: 45, y: 695, size: 19, font: bold });
-  p0.drawText(`Questions: ${questions.length}  ·  Total marks: ${questions.reduce((a, q) => a + (q.marks || 6), 0)}`, { x: 45, y: 672, size: 11, font });
-  let cur = doc.addPage([595.28, 841.89]);
-  let y = 795;
-  const embedPng = async (rel) => {
-    const u = `${BASE_URL}data/${rel.replace(/^\/+/, '')}`;
-    const r = await rawFetch(u);
-    if (!r.ok) return null;
-    const bytes = new Uint8Array(await r.arrayBuffer());
-    return doc.embedPng(bytes);
+  const cour = await doc.embedFont(StandardFonts.Courier);
+
+  const title = String(opts.title || 'OCR Practice Examination Paper').trim();
+  const qualification = String(opts.qualification || 'A Level Computer Science').trim();
+  const paperCode = String(opts.paper_code || 'H446/01').trim();
+  const subtitle = String(opts.subtitle || (paperCode.includes('02') ? 'Algorithms and programming' : 'Computer systems')).trim();
+  const totalMarks = questions.reduce((a, q) => a + (Number(q.marks) || 6), 0);
+  const autoMins = Math.max(15, Math.round((totalMarks * 150) / 140));
+  const hrs = Math.floor(autoMins / 60);
+  const mins = autoMins % 60;
+  const autoDur = hrs && mins ? `${hrs} hour${hrs !== 1 ? 's' : ''} ${mins} minutes` : (hrs ? `${hrs} hour${hrs !== 1 ? 's' : ''}` : `${mins} minutes`);
+  const durationLabel = String(opts.duration_label || autoDur).trim();
+  const workingSpace = opts.working_space !== false;
+  const includeSolutions = Boolean(opts.include_solutions);
+
+  // Page 1 — Authentic Official OCR H446 Cover Page
+  const cover = doc.addPage([PAGE_W, PAGE_H]);
+  cover.drawText('OCR', { x: 95, y: yTop(82), size: 34, font: bold, color: rgb(0.14, 0.14, 0.14) });
+  cover.drawText('Oxford Cambridge and RSA', { x: 96, y: yTop(95.5), size: 9.8, font, color: rgb(0.15, 0.15, 0.15) });
+  cover.drawText(title.slice(0, 44), { x: 95, y: yTop(126), size: 19.5, font: bold });
+  cover.drawText(qualification.slice(0, 48), { x: 95, y: yTop(152), size: 16, font: bold });
+  cover.drawText(paperCode, { x: 95, y: yTop(177), size: 14, font: bold });
+  const pcW = bold.widthOfTextAtSize(paperCode, 14);
+  cover.drawText(subtitle.slice(0, 48), { x: 95 + pcW + 8, y: yTop(177), size: 14, font });
+  cover.drawText(`Time allowed: ${durationLabel}`, { x: 95, y: yTop(199.5), size: 11, font: bold });
+
+  // You can use / Do not use box
+  cover.drawRectangle({ x: 95, y: yTop(326), width: 223, height: 116, borderColor: rgb(0, 0, 0), borderWidth: 0.8 });
+  cover.drawText('You can use:', { x: 102, y: yTop(226), size: 9, font: bold });
+  cover.drawText('• a ruler (cm/mm)', { x: 102, y: yTop(238), size: 9, font });
+  cover.drawText('• an HB pencil', { x: 102, y: yTop(249.5), size: 9, font });
+  cover.drawText('Do not use:', { x: 102, y: yTop(266), size: 9, font: bold });
+  cover.drawText('• a calculator', { x: 102, y: yTop(278), size: 9, font });
+
+  // Left vertical barcode & right horizontal barcode
+  const vBars = [2, 1, 3, 1, 2, 1, 1, 2, 3, 1, 2, 2, 1, 1, 3, 1, 2, 1, 2, 1, 1, 3, 2, 1, 1, 2, 2, 1, 3, 1, 2, 1];
+  let bcy = 224;
+  vBars.forEach((bh, i) => {
+    const st = bh * 1.65;
+    if (bcy + st <= 334 && i % 2 === 0) cover.drawRectangle({ x: 21, y: yTop(bcy + st), width: 18, height: st, color: rgb(0, 0, 0) });
+    bcy += st;
+  });
+  const hBars = [2, 1, 2, 1, 1, 3, 1, 2, 1, 1, 2, 2, 1, 3, 1, 1, 2, 1, 3, 2, 1, 1, 2, 1, 2, 3, 1, 1, 2, 1, 2, 1, 1, 3, 2, 1, 1, 2, 2, 1];
+  let bcx = 376;
+  hBars.forEach((bw, i) => {
+    const st = bw * 1.85;
+    if (bcx + st <= 520 && i % 2 === 0) cover.drawRectangle({ x: bcx, y: yTop(320), width: st, height: 26, color: rgb(0, 0, 0) });
+    bcx += st;
+  });
+  const bCode = `*${paperCode.replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 8)}*`.split('').join('   ');
+  cover.drawText(bCode, { x: 382, y: yTop(329), size: 6.5, font: cour });
+
+  // Candidate Details Box
+  cover.drawRectangle({ x: 95, y: yTop(463), width: 443, height: 125, borderColor: rgb(0, 0, 0), borderWidth: 0.8 });
+  const cMsg1 = 'Please write clearly in black ink. ';
+  cover.drawText(cMsg1, { x: 103, y: yTop(359), size: 11, font });
+  cover.drawText('Do not write in the barcodes.', { x: 103 + font.widthOfTextAtSize(cMsg1, 11), y: yTop(359), size: 11, font: bold });
+  cover.drawText('Centre number', { x: 103, y: yTop(386.5), size: 11, font });
+  for (let i = 0; i < 5; i++) cover.drawRectangle({ x: 186 + i * 24, y: yTop(394), width: 24, height: 23, borderColor: rgb(0, 0, 0), borderWidth: 0.7 });
+  cover.drawText('Candidate number', { x: 326, y: yTop(386.5), size: 11, font });
+  for (let i = 0; i < 4; i++) cover.drawRectangle({ x: 426 + i * 24, y: yTop(394), width: 24, height: 23, borderColor: rgb(0, 0, 0), borderWidth: 0.7 });
+  cover.drawText('First name(s)', { x: 103, y: yTop(424.5), size: 11, font });
+  cover.drawLine({ start: { x: 178, y: yTop(426) }, end: { x: 522, y: yTop(426) }, thickness: 0.6, color: rgb(0.35, 0.35, 0.35) });
+  cover.drawText('Last name', { x: 103, y: yTop(451), size: 11, font });
+  cover.drawLine({ start: { x: 178, y: yTop(452.5) }, end: { x: 522, y: yTop(452.5) }, thickness: 0.6, color: rgb(0.35, 0.35, 0.35) });
+
+  // Instructions / Information / Advice
+  let iy = 487;
+  cover.drawText('INSTRUCTIONS', { x: 94.5, y: yTop(iy), size: 11, font: bold }); iy += 14;
+  for (const ln of [
+    '• Use black ink. You can use an HB pencil, but only for graphs and diagrams.',
+    '• Write your answer to each question in the space provided. If you need extra space use',
+    '   the lined pages at the end of this booklet. The question numbers must be clearly shown.',
+  ]) { cover.drawText(ln, { x: 94.5, y: yTop(iy), size: 10.6, font }); iy += 13.5; }
+  cover.drawText('• Answer ', { x: 94.5, y: yTop(iy), size: 10.6, font });
+  const aw1 = font.widthOfTextAtSize('• Answer ', 10.6);
+  cover.drawText('all', { x: 94.5 + aw1, y: yTop(iy), size: 10.6, font: bold });
+  cover.drawText(' the questions.', { x: 94.5 + aw1 + bold.widthOfTextAtSize('all', 10.6), y: yTop(iy), size: 10.6, font });
+  iy += 26;
+
+  cover.drawText('INFORMATION', { x: 94.5, y: yTop(iy), size: 11, font: bold }); iy += 14;
+  const drawMixed = (parts) => {
+    let cx = 94.5;
+    for (const [tx, fn] of parts) { cover.drawText(tx, { x: cx, y: yTop(iy), size: 10.6, font: fn }); cx += fn.widthOfTextAtSize(tx, 10.6); }
+    iy += 13.5;
   };
+  drawMixed([['• The total mark for this paper is ', font], [String(totalMarks), bold], ['.', font]]);
+  drawMixed([['• The marks for each question are shown in brackets ', font], ['[ ]', bold], ['.', font]]);
+  drawMixed([['• Quality of extended response will be assessed in questions marked with an asterisk (*).', font]]);
+  const infoPagesY = iy; iy += 13.5;
+  if (includeSolutions) drawMixed([['• Official OCR Mark Scheme scans are appended after the lined page.', font]]);
+  iy += 13.5;
+  cover.drawText('ADVICE', { x: 94.5, y: yTop(iy), size: 11, font: bold }); iy += 14;
+  cover.drawText('• Read each question carefully before you start your answer.', { x: 94.5, y: yTop(iy), size: 10.6, font });
+
+  cover.drawText('© OCR  [601/4911/5]', { x: 81.7, y: yTop(770), size: 8, font });
+  cover.drawText('kcompsci Practice Paper (Official OCR H446 Vector Format)', { x: 81.7, y: yTop(780), size: 7.5, font, color: rgb(0.25, 0.25, 0.25) });
+  cover.drawText('OCR is an exempt Charity', { x: 252, y: yTop(771), size: 8, font });
+  cover.drawText('Turn over', { x: 488, y: yTop(779), size: 10, font: bold });
+
+  // Cache loaded source PDFs & embedded PNGs
+  const srcPdfCache = new Map();
+  const loadSrcPdf = async (pdfRel) => {
+    if (srcPdfCache.has(pdfRel)) return srcPdfCache.get(pdfRel);
+    const r = await rawFetch(`${BASE_URL}${pdfRel.replace(/^\/+/, '')}`);
+    if (!r.ok) return null;
+    const loaded = await PDFDocument.load(await r.arrayBuffer());
+    srcPdfCache.set(pdfRel, loaded);
+    return loaded;
+  };
+  const embedPng = async (rel) => {
+    const r = await rawFetch(`${BASE_URL}data/${rel.replace(/^\/+/, '')}`);
+    if (!r.ok) return null;
+    return doc.embedPng(new Uint8Array(await r.arrayBuffer()));
+  };
+
+  const qPages = [];
+  const addQPage = () => { const p = doc.addPage([PAGE_W, PAGE_H]); qPages.push(p); return p; };
+  let cur = addQPage();
+  let curY = Q_TOP_Y;
+
   for (let i = 0; i < questions.length; i++) {
     const q = questions[i];
-    if (y < 140) { cur = doc.addPage([595.28, 841.89]); y = 795; }
-    cur.drawText(`Q${i + 1}${q.is_extended_response ? '*' : ''}. ${q.title}  [${q.marks || 6} marks]`, { x: 45, y, size: 11, font: bold });
-    y -= 18;
-    for (const rel of (q.full_scan_images || [])) {
-      try {
-        const img = await embedPng(rel);
-        if (!img) continue;
-        const scale = Math.min(505 / img.width, 640 / img.height, 0.42);
-        const w = img.width * scale;
-        const h = img.height * scale;
-        if (y - h < 45) { cur = doc.addPage([595.28, 841.89]); y = 795; }
-        cur.drawImage(img, { x: 45, y: y - h, width: w, height: h });
-        y -= h + 14;
-      } catch (_) {}
+    const isStar = Boolean(q.is_star || q.is_extended_response);
+    const qLabel = `${i + 1}${isStar ? '*' : ''}`;
+    const slices = q.exam_slices || [];
+    const pdfRel = q.crop_meta?.pdf_rel || '';
+    const srcDoc = (workingSpace && slices.length && pdfRel) ? await loadSrcPdf(pdfRel) : null;
+
+    if (srcDoc) {
+      for (let sIdx = 0; sIdx < slices.length; sIdx++) {
+        const sl = slices[sIdx];
+        const sliceH = sl.y1 - sl.y0;
+        if (sliceH < 10) continue;
+        let gap = (sIdx === 0 && curY > Q_TOP_Y + 4) ? INTER_Q_GAP : 0;
+        if (curY > Q_TOP_Y + 4 && curY + gap + sliceH > Q_BOT_Y) {
+          cur = addQPage();
+          curY = Q_TOP_Y;
+          gap = 0;
+        }
+        curY += gap;
+        const maxAvail = Q_BOT_Y - curY;
+        const scale = sliceH > maxAvail ? (maxAvail / sliceH) : 1.0;
+        const destH = sliceH * scale;
+        const srcPage = srcDoc.getPage(sl.page);
+        const H = srcPage.getHeight();
+        const bottom = H - sl.y1;
+        const top = H - sl.y0;
+        const emb = await doc.embedPage(srcPage, { left: SLICE_X0, bottom, right: SLICE_X1, top }, [1, 0, 0, 1, -SLICE_X0, -bottom]);
+        cur.drawPage(emb, { x: SLICE_X0, y: yTop(curY + destH), xScale: scale, yScale: scale });
+
+        if (sIdx === 0 && sl.qnum_box) {
+          const [bx0, by0, bx1, by1] = sl.qnum_box;
+          const mx0 = SLICE_X0 + (bx0 - SLICE_X0) * scale;
+          const mx1 = SLICE_X0 + (bx1 - SLICE_X0) * scale;
+          const my0 = curY + (by0 - sl.y0) * scale;
+          const my1 = curY + (by1 - sl.y0) * scale;
+          const rw = Math.min(70.5, mx1 + 1.5) - Math.max(SLICE_X0, mx0 - 2.0);
+          cur.drawRectangle({ x: Math.max(SLICE_X0, mx0 - 2.0), y: yTop(my1 + 1.5), width: Math.max(8, rw), height: (my1 - my0) + 3.0, color: rgb(1, 1, 1) });
+          cur.drawText(qLabel, { x: mx0, y: yTop(my1 - 3.0), size: 11.0 * scale, font: bold, color: rgb(0, 0, 0) });
+        }
+        curY += destH + (sIdx + 1 < slices.length ? 8 : 0);
+      }
+    } else {
+      // Compact mode
+      let gap = curY > Q_TOP_Y + 4 ? INTER_Q_GAP : 0;
+      if (curY + gap + 48 > Q_BOT_Y) { cur = addQPage(); curY = Q_TOP_Y; gap = 0; }
+      curY += gap;
+      cur.drawText(qLabel, { x: 49.6, y: yTop(curY + 11), size: 11, font: bold });
+      cur.drawText(`[${q.marks || 6} marks]`, { x: 72.3, y: yTop(curY + 11), size: 9.5, font: bold, color: rgb(0.35, 0.35, 0.35) });
+      curY += 18;
+      for (const rel of (q.full_scan_images || [])) {
+        try {
+          const img = await embedPng(rel);
+          if (!img) continue;
+          const sc = Math.min(72 / 220, (SLICE_X1 - 48) / img.width, (Q_BOT_Y - Q_TOP_Y) / img.height);
+          const w = img.width * sc;
+          const h = img.height * sc;
+          if (curY + h > Q_BOT_Y && curY > Q_TOP_Y + 4) { cur = addQPage(); curY = Q_TOP_Y; }
+          cur.drawImage(img, { x: 49.6, y: yTop(curY + h), width: w, height: h });
+          curY += h + 8;
+        } catch (_) {}
+      }
     }
-    y -= 16;
   }
-  if (opts.include_solutions) {
-    cur = doc.addPage([595.28, 841.89]);
-    y = 795;
-    cur.drawText('Official OCR Mark Scheme Appendix', { x: 45, y, size: 14, font: bold });
-    y -= 24;
+
+  // END OF QUESTION PAPER
+  if (curY + 38 > Q_BOT_Y) { cur = addQPage(); curY = Q_TOP_Y + 30; }
+  const endTxt = 'END OF QUESTION PAPER';
+  cur.drawText(endTxt, { x: (PAGE_W - bold.widthOfTextAtSize(endTxt, 11)) / 2, y: yTop(curY + 34), size: 11, font: bold });
+
+  // Authentic OCR ADDITIONAL ANSWER SPACE lined page
+  const lined = addQPage();
+  const aasHdr = 'ADDITIONAL ANSWER SPACE';
+  lined.drawText(aasHdr, { x: (PAGE_W - bold.widthOfTextAtSize(aasHdr, 11)) / 2, y: yTop(74), size: 11, font: bold });
+  lined.drawText('If additional space is required, you should use the following lined page. Clearly show the question number(s).', { x: 82, y: yTop(92), size: 9.2, font, color: rgb(0.15, 0.15, 0.15) });
+  for (let ly = 132; ly <= 764; ly += 26.0) {
+    lined.drawLine({ start: { x: 72.3, y: yTop(ly) }, end: { x: 544.8, y: yTop(ly) }, thickness: 0.55, dashArray: [1, 2.5], color: rgb(0.3, 0.3, 0.3) });
+  }
+
+  // Stamp running page numbers, © OCR & Turn over
+  const totalQpPages = 1 + qPages.length;
+  qPages.forEach((qp, idx) => {
+    const pStr = String(idx + 2);
+    qp.drawText(pStr, { x: (PAGE_W - bold.widthOfTextAtSize(pStr, 11)) / 2, y: yTop(52), size: 11, font: bold });
+    qp.drawText('© OCR', { x: 60.9, y: yTop(786), size: 6, font });
+    if (idx < qPages.length - 1) qp.drawText('Turn over', { x: 484.7, y: yTop(784), size: 10, font: bold });
+  });
+
+  // Stamp exact page count on Page 1
+  let px = 94.5;
+  for (const [tx, fn] of [['• This document has ', font], [String(totalQpPages), bold], [' pages.', font]]) {
+    cover.drawText(tx, { x: px, y: yTop(infoPagesY), size: 10.6, font: fn });
+    px += fn.widthOfTextAtSize(tx, 10.6);
+  }
+
+  // Landscape A4 Official Mark Scheme Appendix
+  if (includeSolutions) {
+    const lw = 841.89;
+    const lh = 595.28;
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
-      if (y < 120) { cur = doc.addPage([595.28, 841.89]); y = 795; }
-      cur.drawText(`Q${i + 1} — ${q.title}`, { x: 45, y, size: 10.5, font: bold });
-      y -= 16;
+      let msPg = doc.addPage([lw, lh]);
+      let my = 42;
+      msPg.drawText(`Question ${i + 1} — Official OCR Mark Scheme  (Source: ${q.title})  [${q.marks || 0} marks]`, { x: 40, y: lh - my, size: 11.5, font: bold });
+      msPg.drawLine({ start: { x: 40, y: lh - (my + 6) }, end: { x: lw - 40, y: lh - (my + 6) }, thickness: 0.8, color: rgb(0.75, 0.75, 0.75) });
+      my += 16;
       for (const rel of (q.solution_images || [])) {
         try {
           const img = await embedPng(rel);
           if (!img) continue;
-          const scale = Math.min(505 / img.width, 640 / img.height, 0.42);
-          const w = img.width * scale;
-          const h = img.height * scale;
-          if (y - h < 45) { cur = doc.addPage([595.28, 841.89]); y = 795; }
-          cur.drawImage(img, { x: 45, y: y - h, width: w, height: h });
-          y -= h + 12;
+          const sc = Math.min((lw - 80) / img.width, (lh - 74) / img.height);
+          const w = img.width * sc;
+          const h = img.height * sc;
+          if (my + h > lh - 32 && my > 64) {
+            msPg = doc.addPage([lw, lh]);
+            msPg.drawText(`Question ${i + 1} — Official OCR Mark Scheme (cont.)`, { x: 40, y: lh - 42, size: 10.5, font: bold, color: rgb(0.25, 0.25, 0.25) });
+            my = 58;
+          }
+          msPg.drawImage(img, { x: 40, y: lh - (my + h), width: w, height: h });
+          my += h + 10;
         } catch (_) {}
       }
     }
