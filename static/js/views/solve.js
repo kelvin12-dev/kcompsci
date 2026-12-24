@@ -96,22 +96,6 @@ export async function renderSolveView(container, params = {}) {
       <div id="question-display-wrap"></div>
     </div>
 
-    <div class="card mb-2" id="plumi-scratch-card">
-      <div class="flex items-center justify-between wrap gap-2">
-        <div>
-          <div style="font-weight:650;">✎ Notebook Answer Draft <span class="muted" style="font-weight:400;font-size:12px;">(typed working before revealing MS — auto-saved)</span></div>
-        </div>
-        <button type="button" class="btn-ghost btn-sm" id="toggle-scratch-btn">Show Draft Box</button>
-      </div>
-      <div id="plumi-scratch-body" class="mt-2 hidden">
-        <textarea id="plumi-scratch-inp" class="plumi-scratch-textarea" placeholder="Draft your key bullet points, pseudocode, SQL, or trace table steps here before revealing the official OCR mark scheme..."></textarea>
-        <div class="flex justify-between items-center mt-1 muted" style="font-size:11.5px;">
-          <span id="plumi-scratch-meta">0 words</span>
-          <button type="button" class="btn-ghost btn-sm" id="plumi-scratch-clr" style="font-size:11px;padding:1px 7px;">Clear Draft</button>
-        </div>
-      </div>
-    </div>
-
     <div class="card mb-2">
       <div class="flex items-center justify-between wrap gap-2">
         <div>
@@ -220,29 +204,6 @@ export async function renderSolveView(container, params = {}) {
   renderQ();
   renderSameTopic();
 
-  // Wire Notebook Typed Answer Draft (session-persisted per qid; NO canvas!)
-  const scratchKey = `kcompsci_draft_${q.id}`;
-  const scratchInp = container.querySelector('#plumi-scratch-inp');
-  const scratchMeta = container.querySelector('#plumi-scratch-meta');
-  const updateScratchMeta = () => {
-    const wc = (scratchInp?.value || '').trim().split(/\s+/).filter(Boolean).length;
-    if (scratchMeta) scratchMeta.textContent = `${wc} word${wc === 1 ? '' : 's'}`;
-  };
-  try { if (scratchInp) { scratchInp.value = sessionStorage.getItem(scratchKey) || ''; updateScratchMeta(); } } catch (_) {}
-  scratchInp?.addEventListener('input', () => {
-    updateScratchMeta();
-    try { sessionStorage.setItem(scratchKey, scratchInp.value); } catch (_) {}
-  });
-  container.querySelector('#plumi-scratch-clr')?.addEventListener('click', () => {
-    if (scratchInp) scratchInp.value = '';
-    updateScratchMeta();
-    try { sessionStorage.removeItem(scratchKey); } catch (_) {}
-  });
-  container.querySelector('#toggle-scratch-btn')?.addEventListener('click', (e) => {
-    const body = container.querySelector('#plumi-scratch-body');
-    const hidden = body.classList.toggle('hidden');
-    e.currentTarget.textContent = hidden ? 'Show Draft Box' : 'Hide Draft Box';
-  });
   container.querySelectorAll('[data-dtag]').forEach((chip) => {
     chip.addEventListener('click', () => {
       chip.classList.toggle('active');

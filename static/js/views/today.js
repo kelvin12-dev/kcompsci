@@ -51,7 +51,7 @@ export async function renderTodayView(container) {
   const c1 = daily.groups?.comp_01 || [];
   const c2 = daily.groups?.comp_02 || [];
 
-  const isPlumi = document.body.dataset.style === 'plumi';
+  const isPlumi = document.body.dataset.style === 'scenic' || document.body.dataset.style === 'plumi';
   const userName = (state.bootstrap?.account?.display_name || 'Kelvin').split(' ')[0];
   const nextDaily = [...c1, ...c2].find((q) => q.slot_status !== 'done') || c1[0] || c2[0];
 
