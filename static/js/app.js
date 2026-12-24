@@ -418,6 +418,7 @@ export async function navigate(view, params = {}, opts = {}) {
   }
   document.body.classList.remove('q-fullscreen-mode');
   document.getElementById('sidebar')?.classList.remove('open');
+  document.getElementById('sidebar-backdrop')?.classList.remove('open');
   state.currentView = view;
   state.viewParams = params || {};
   document.querySelectorAll('.nav-item').forEach((btn) => {
@@ -548,18 +549,34 @@ async function init() {
   document.querySelectorAll('.nav-item').forEach((btn) => {
     btn.addEventListener('click', () => navigate(btn.dataset.view));
   });
+  const setSidebarOpen = (on) => {
+    document.getElementById('sidebar')?.classList.toggle('open', Boolean(on));
+    document.getElementById('sidebar-backdrop')?.classList.toggle('open', Boolean(on));
+  };
+  const applySidebarCollapsed = (on) => {
+    document.body.classList.toggle('sidebar-collapsed', Boolean(on));
+    try { localStorage.setItem('kcompsci_sidebar_collapsed', on ? '1' : '0'); } catch (_) {}
+  };
+  try {
+    if (localStorage.getItem('kcompsci_sidebar_collapsed') === '1') {
+      document.body.classList.add('sidebar-collapsed');
+    }
+  } catch (_) {}
+
   document.getElementById('sidebar-collapse-btn')?.addEventListener('click', () => {
-    document.getElementById('sidebar')?.classList.toggle('collapsed');
+    applySidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
   });
   document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
-    document.getElementById('sidebar')?.classList.add('open');
+    if (window.innerWidth > 960) {
+      document.body.classList.remove('plumi-lock-in');
+      applySidebarCollapsed(false);
+    } else {
+      const isOpen = document.getElementById('sidebar')?.classList.contains('open');
+      setSidebarOpen(!isOpen);
+    }
   });
-  document.getElementById('sidebar-close-btn')?.addEventListener('click', () => {
-    document.getElementById('sidebar')?.classList.remove('open');
-  });
-  document.getElementById('sidebar-backdrop')?.addEventListener('click', () => {
-    document.getElementById('sidebar')?.classList.remove('open');
-  });
+  document.getElementById('sidebar-close-btn')?.addEventListener('click', () => setSidebarOpen(false));
+  document.getElementById('sidebar-backdrop')?.addEventListener('click', () => setSidebarOpen(false));
   document.getElementById('modal-close')?.addEventListener('click', closeModal);
   document.getElementById('modal-backdrop')?.addEventListener('click', (e) => {
     if (e.target.id === 'modal-backdrop') closeModal();
@@ -576,7 +593,8 @@ async function init() {
       e.preventDefault();
       openQuickFind();
     } else if (!typing && e.key === '[') {
-      document.getElementById('sidebar')?.classList.toggle('collapsed');
+      document.body.classList.remove('plumi-lock-in');
+      applySidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
     } else if (e.key === 'Escape') {
       closeModal();
     }
