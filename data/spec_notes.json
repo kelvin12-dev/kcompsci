@@ -1,0 +1,1319 @@
+[
+  {
+    "id": "cs_1_1_1",
+    "spec_code": "1.1.1",
+    "title": "1.1.1 Structure & Function of the Processor",
+    "track": "comp_01",
+    "module": "1.1 Processors, I/O & Storage",
+    "chapters": [
+      1,
+      2
+    ],
+    "a_level_only_points": [
+      "(d) Pipelining",
+      "(e) Harvard & contemporary processor architectures"
+    ],
+    "spec_checklist": [
+      "(a) ALU, Control Unit, Registers (PC, ACC, MAR, MDR, CIR) and Buses (data, address, control): relation to assembly language.",
+      "(b) The Fetch-Decode-Execute Cycle; including its effects on registers.",
+      "(c) Factors affecting CPU performance: clock speed, number of cores, cache.",
+      "(d) Use of pipelining in a processor to improve efficiency.",
+      "(e) Von Neumann, Harvard and contemporary processor architecture."
+    ],
+    "sections": [
+      {
+        "heading": "CPU Components, Dedicated Registers & System Buses (MS-Exact)",
+        "markdown": "- **ALU (Arithmetic Logic Unit):** Performs **arithmetic operations** (e.g. `ADD`, `SUB`), **logical/Boolean comparisons** (e.g. `AND`, `OR`, `NOT`, `<`, `>`, `=`), and **bit shifts**; stores results temporarily in the **ACC**.\n- **Control Unit (CU):** Coordinates/synchronises activities of the CPU; decodes instructions; sends **control signals** along the control bus to manage read/write/clock operations.\n- **Program Counter (PC):** Holds the **memory address of the next instruction** to be fetched / executed.\n- **Memory Address Register (MAR):** Holds the **address of the memory location** currently being read from or written to.\n- **Memory Data Register (MDR):** Holds the **data or instruction** just fetched from memory, or waiting to be written to memory.\n- **Current Instruction Register (CIR):** Holds the **instruction currently being decoded and executed** (split into **opcode** + **operand**).\n- **Accumulator (ACC):** Temporarily holds the **results of ALU calculations** / intermediate values during execution.\n\n| Bus | Direction | Carries | Effect of Width |\n|---|---|---|---|\n| **Address Bus** | **Unidirectional** (CPU → Memory) | Memory addresses | Width $n$ ⇒ max **$2^n$ addressable memory locations** |\n| **Data Bus** | **Bidirectional** | Actual data / instructions | Wider bus transfers more bits per cycle (bigger word / operand size) |\n| **Control Bus** | **Bidirectional** | Control signals (Read, Write, Clock, Interrupt, Bus Request) | Coordinates access to shared address/data buses |\n\n> **Examiner Trap:** Do NOT say \"the PC holds the next instruction\" — say it holds the **memory address** of the next instruction. Do NOT say \"ALU does all processing\" — specify arithmetic, logic/comparisons, and shifts."
+      },
+      {
+        "heading": "The Fetch-Decode-Execute (FDE) Cycle",
+        "markdown": "```text\nFETCH:\n  1. MAR <- PC          (Address in PC copied to MAR)\n  2. PC  <- PC + 1      (PC incremented to point to next instruction)\n  3. MDR <- Memory[MAR] (Address sent on address bus; Control Unit sends READ signal;\n                         instruction travels on data bus to MDR)\n  4. CIR <- MDR         (Instruction copied from MDR to CIR)\nDECODE:\n  5. CU decodes CIR into opcode (operation) and operand (data / address / addressing mode).\nEXECUTE:\n  6. Instruction carried out (e.g. if LDA: MAR <- operand; MDR <- Memory[MAR]; ACC <- MDR;\n     if ADD: fetch operand, ALU adds to ACC, result stored in ACC;\n     if BRA/BRZ/BRP: overwrite PC with operand address if condition met).\n```\n> **Mark Scheme:** Every register transfer earns a distinct mark (`MAR ← PC`, `PC ← PC + 1`, `MDR ← [MAR]`, `CIR ← MDR`). Note **addressing mode** and **data/bus** links: a wider data bus lets instructions fetch larger operands in one cycle."
+      },
+      {
+        "heading": "CPU Performance, Pipelining & Architectures",
+        "markdown": "- **Clock speed (Hz):** Number of **FDE cycles executed per second**. Higher clock speed = more instructions per second (capped by heat/power).\n- **Number of cores:** Each core is an independent processing unit able to execute its own FDE cycle. **Multiple cores allow parallel/simultaneous execution** of instructions/threads — *benefit depends on software being written for multithreading/parallelism* [1].\n- **Cache memory:** Very fast small memory **on/close to the CPU** storing **frequently used instructions/data**. Reduces fetches from slower RAM. Hierarchy: **L1** (smallest, fastest, per core) → **L2** → **L3** (largest, slowest, often shared).\n- **Pipelining (A-Level):** Overlapping stages of the FDE cycle so **while instruction $n$ is being executed, instruction $n+1$ is decoded and instruction $n+2$ is fetched**. Keeps CPU subunits busy and increases **instruction throughput** (NOT latency of a single instruction). **Branching/jump instructions flush the pipeline** (pipeline stall/hazard), reducing efficiency.\n\n| Architecture | Memory | Buses | Typical Use |\n|---|---|---|---|\n| **Von Neumann** | **Single shared memory** for data & instructions | Shared address/data bus (**Von Neumann bottleneck**) | General-purpose PCs/laptops (stored-program concept) |\n| **Harvard** | **Separate memories** for instructions & data | **Separate buses** (fetch instruction & access data simultaneously) | Embedded systems, DSPs, microcontrollers |\n| **Contemporary** | Harvard **inside CPU (separate L1 I-cache & D-cache)** + Von Neumann **for main RAM** | Combines speed of Harvard with flexibility of Von Neumann | Modern desktop/mobile CPUs (x86/ARM) |"
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_june_2018_q01",
+        "title": "H446/01 (June 2018) Q1",
+        "marks": 24,
+        "question_excerpt": "1 A digital coffee making machine has a CPU that uses the Little Man Computer Instruction Set. (a) Little Man Computer operates on a computer system based on the Von Neumann Architecture. (i) State two features of the Von Neumann architecture. 1 \b�����������������������������������������������������������������������������������������������������������������",
+        "ms_excerpt": "Question\nAnswer\nMark\nGuidance\na\ni\n- (Single) Control Unit\n- (Single) Arithmetic Logic Unit\n- (Special) registers within CPU\n- Instructions and Data stored in same area of\nmemory\n- Instructions and Data stored in same format\n- A single set of buses / same bus for instructions &\ndata (to connect CPU to Memory and I/O)\n(1 Mark per -, Max 2)\n(AO1.1)\nAccept acronyms ALU,CU\nQuestion\nAnswer\nMark\nGuidance\nii\nTwo separate areas of memory…\n…one for instructions & one for data./instructions and\ndata can be accessed concurrently.\nDifferent (sets of) buses…\n… one for instructions & one for data./ instructions and\ndata can be accessed concurrently.\nPipelin"
+      },
+      {
+        "id": "ocr_h046_01_june_2017_q02",
+        "title": "H046/01 (June 2017) Q2*",
+        "marks": 9,
+        "question_excerpt": "2* A student, Dan, on a limited budget finds his computer is running slowly. He uses his computer for university work and internet browsing. Discuss what measures can be taken to improve Dan’s computer’s performance. You should explain what these measures are, why they improve the performance and justify whether you would recommend them. ....................",
+        "ms_excerpt": "Mark Band 3–High Level\n(7-9 marks)\nThe candidate demonstrates a thorough knowledge\nand understanding of a wide range of ways a\ncomputer’s performance can be improved and justifies\nhow these measures improve performance; the\nmaterial is generally accurate and detailed. The\ncandidate is able to apply their knowledge and\nunderstanding directly and consistently to the context\nprovided. Evidence/examples will be explicitly relevant\nto the explanation. The candidate provides a thorough\ndiscussion which is well-balanced. Evaluative\ncomments are consistently relevant and well-\nconsidered.\nThere is a well-developed line of reasoning which is\nclear and"
+      },
+      {
+        "id": "ocr_h046_01_june_2019_q03",
+        "title": "H046/01 (June 2019) Q3*",
+        "marks": 9,
+        "question_excerpt": "3* “The Megahertz Myth” is the name given to the argument that clock speed alone is an insufficient method to compare the performance of processors. Discuss the extent to which you agree with this argument. You should include any other factors that might affect a processor’s performance. .......................................................................",
+        "ms_excerpt": "(1 per - , max 3)\nMark Band 3–High Level (7-9 marks)\nThe candidate demonstrates a thorough knowledge and\nunderstanding of factors affecting processor performance; the\nmaterial is generally accurate and detailed. The candidate is able\nto apply their knowledge and understanding directly and\nconsistently to the context provided. Evidence/examples will be\nexplicitly relevant to the explanation. The candidate provides a\nthorough discussion which is well-balanced. Evaluative comments\nare consistently relevant and well-considered.\nThere is a well-developed line of reasoning which is clear and\nlogically structured. The information presented is releva"
+      },
+      {
+        "id": "ocr_h046_01_jun_2024_q02",
+        "title": "H046/01 (June 2024) Q2*",
+        "marks": 9,
+        "question_excerpt": "2* Most modern computers are designed using Von Neumann Architecture. However, in some cases Harvard Architecture may be preferred. Discuss the difference between Von Neumann Architecture and Harvard Architecture. You should refer to the following in your answer: • • the benefits of using a Von Neumann Architecture approach [9] • the benefits of using a Harv",
+        "ms_excerpt": "Quest o\ns e\na\nGu da ce\nMark Band 3- High Level\n(7-9 marks)\nThe candidate demonstrates a thorough knowledge and\nunderstanding of both Von Neumann and Harvard architectures.\nAll detail is generally accurate and relevant.\nThe candidate is able to apply their knowledge and\nunderstanding directly and consistently to the context provided.\nEvidence/examples will be explicitly relevant to the explanation.\nThe candidate will come to a clear conclusion that must be\njustified by their comments.\nThere is a well-developed line of reasoning which is clear and\nlogically structured. The information presented is relevant and\nsubstantiated.\nMark Band 2- Mid Le"
+      }
+    ]
+  },
+  {
+    "id": "cs_1_1_2",
+    "spec_code": "1.1.2",
+    "title": "1.1.2 Types of Processor",
+    "track": "comp_01",
+    "module": "1.1 Processors, I/O & Storage",
+    "chapters": [
+      3
+    ],
+    "a_level_only_points": [
+      "Full subtopic is A-Level only"
+    ],
+    "spec_checklist": [
+      "(a) Differences between and uses of CISC and RISC processors.",
+      "(b) GPUs and their uses (including those not related to graphics).",
+      "(c) Multicore and Parallel systems."
+    ],
+    "sections": [
+      {
+        "heading": "CISC vs RISC (OCR Mark-Scheme Comparison Table)",
+        "markdown": "| Feature | CISC (Complex Instruction Set) | RISC (Reduced Instruction Set) |\n|---|---|---|\n| Instruction set | **Large**, complex, variable-length instructions | **Small**, simple, fixed-length instructions |\n| Clock cycles / instruction | **Multiple clock cycles** per instruction | Typically **one clock cycle** per instruction |\n| Pipelining | Harder / less efficient (variable length) | **Easy & efficient** (fixed length) |\n| Compiler vs Hardware | **More complex hardware**, simpler compiler | **Simpler hardware**, **compiler does more work** (combines simple instructions) |\n| Code size & RAM | Fewer lines of code ⇒ **less RAM** needed | More lines of code ⇒ **more RAM** needed |\n| Power & Heat | Higher power consumption / more heat | **Lower power** / less heat (ideal for battery devices) |\n| Registers | Fewer general-purpose registers | **More general-purpose registers** |\n| Typical Use | Desktops, laptops, servers (x86) | Smartphones, tablets, embedded systems (ARM) |\n\n> **Mark Scheme:** Always state **comparative** points for \"Compare CISC and RISC\" (e.g. \"CISC uses **fewer lines of code / less RAM**, *whereas* RISC requires **more lines / more RAM**\")."
+      },
+      {
+        "heading": "GPUs, Co-Processors, Multicore & Parallel Systems",
+        "markdown": "- **GPU (Graphics Processing Unit):** Specialised processor with **thousands of small cores** designed for **SIMD** (Single Instruction, Multiple Data) — performing the **same calculation simultaneously on huge arrays/matrices of data**.\n  - **Graphics uses:** 3D rendering, shading, ray tracing, textures, physics in games.\n  - **Non-graphics (GPGPU) uses:** **Machine learning / AI training**, scientific/weather simulations, cryptography/password cracking, cryptocurrency mining, video encoding, financial modelling.\n- **Multicore systems:** Single chip with multiple independent CPU cores sharing cache/RAM. Best for **multitasking** or parallelisable workloads.\n- **Parallel systems:** Multiple processors/cores working together on one problem simultaneously. **Limitations (Amdahl's Law idea):** Not all code can be parallelised (sequential dependencies); **overhead** of splitting tasks, synchronising cores, and communicating shared data; software must be explicitly written for parallelism."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_jun_2025_q02",
+        "title": "H446/01 (June 2025) Q2",
+        "marks": 19,
+        "question_excerpt": "2 OCR Consultants is designing a computer for a large company. (a) OCR Consultants is designing the architecture of the CPU. (i) Compare two differences between the Von Neumann architecture and the Harvard architecture. Difference 1 ...............................................................................................................................",
+        "ms_excerpt": "(a)\n(i)\n2 marks for each difference to max 4.\n● Von Neumann stores data and instructions in the\nsame memory unit\n● Harvard stores data and instructions in separate\nmemory units\n● Von Neumann fetches data and instructions\nsequentially/follows FDE cycle\n● Harvard can fetch data and instructions at the same\ntime\n● Von Neumann uses a single bus for both data and\ninstructions\n● Harvard uses different buses for data and instructions\nMust be a full comparison for 2 marks to be given.\nEach comparison must be comparing the same\nfeature.\n(a)\n(ii)\n1 mark for each to max 2.\n● Makes the CPU more efficient\n● Increases the throughput of the CPU\n● Allows par"
+      },
+      {
+        "id": "ocr_h046_01_jun_2023_q01",
+        "title": "H046/01 (June 2023) Q1",
+        "marks": 6,
+        "question_excerpt": "1 OCRSystems are designing a new CPU for a computer system that will be used for video rendering. Part of the video rendering process is when the video is exported. This is when the computer combines all of the separate video elements together to form the final video. (a) Describe two factors that affect the performance of the CPU. 1 ........................",
+        "ms_excerpt": "Quest o\ns e\na\nGu da ce\n(a)\n•\nClock Speed …\n•\n… The speed at which the fetch decode execute\ncycle is completed/ the speed a single core can\nexecute instructions\n•\nNumber of cores/ independent processing units\n…\n•\n…that can fetch decode execute at the same\ntime\n•\nCache size…\n•\n… memory that contains recently/frequently\nused instructions/data\n•\n…memory that has a faster R/W speed than\nRAM\n•\n…memory that is closer to/onboard the CPU\nAO1.1\n(2)\nAO1.2\n(2)\nOne mark for stating the factor, mark for expanding the\nfactor\n-\nAccept cycles for “FDE Cycles”\n(b)\n•\nCISC has a larger instruction set\n•\nRISC has a smaller instruction set\n•\nCISC is difficult to p"
+      }
+    ]
+  },
+  {
+    "id": "cs_1_1_3",
+    "spec_code": "1.1.3",
+    "title": "1.1.3 Input, Output & Storage",
+    "track": "comp_01",
+    "module": "1.1 Processors, I/O & Storage",
+    "chapters": [
+      4,
+      5,
+      6
+    ],
+    "a_level_only_points": [],
+    "spec_checklist": [
+      "(a) How different input, output and storage devices can be applied to solve different problems.",
+      "(b) Uses of magnetic, flash and optical storage devices.",
+      "(c) RAM and ROM.",
+      "(d) Virtual storage."
+    ],
+    "sections": [
+      {
+        "heading": "Magnetic vs Flash (SSD) vs Optical Storage",
+        "markdown": "| Type | How Data Is Stored | Pros (MS Points) | Cons (MS Points) | Typical Use |\n|---|---|---|---|---|\n| **Magnetic (HDD, Tape)** | Magnetised spots (N/S polarity) on spinning platters; read/write head | **High capacity**, **low cost per GB**, reliable for long-term backups (tape) | Moving parts (**fragile**), slower random access, noise, heavier | Servers, bulk desktop storage, archive tape backups |\n| **Flash / Solid State (SSD, USB, SD)** | **Trapped electrons** in floating-gate transistors (NAND flash) | **No moving parts** (durable, silent, portable), **very fast read/write**, low power | **Higher cost per GB**, **limited read/write cycles** (wear over time) | Laptops, smartphones, OS boot drives, cameras |\n| **Optical (CD, DVD, Blu-ray)** | **Pits and lands** burned into reflective surface, read by **laser** | Very cheap per disc, **portable**, immune to magnets, write-once WORM archival | **Small capacity**, fragile (scratches), slow read/write | Distributing software/media, offline cold archives |\n\n> **Exam Tip (Scenario Questions):** Always justify device choice using **at least 3 scenario-matched factors**: capacity, speed, portability, durability, cost per GB, noise/power."
+      },
+      {
+        "heading": "RAM, ROM, Virtual Storage & Key I/O Devices",
+        "markdown": "- **RAM (Random Access Memory):** **Volatile** (loses contents when power is off), **read/write**, holds **currently running programs, OS parts, and active data**.\n- **ROM (Read-Only Memory):** **Non-volatile** (retains contents without power), typically read-only, stores **BIOS / bootstrap loader** (initial startup instructions / POST).\n- **Virtual Storage (Cloud Storage):** Remote physical servers (often across multiple sites) presented to the user as **one single logical storage drive** over the Internet.\n  - **Pros:** Access anywhere with internet, **scalable** on demand, **off-site backup / disaster recovery** (automatic RAID/redundancy), easy file sharing/collaboration, no local hardware maintenance.\n  - **Cons:** **Requires internet connection**, ongoing subscription cost, **security/privacy/DPA concerns** (data held by third party), slower upload/download than local SSD, **relying on provider uptime**.\n- **Common I/O Devices:** Barcode/QR scanner (laser/LED, fast checkout/stock), RFID (radio waves, contactless/no line of sight), OCR/OMR, sensors (temperature/light/pressure with **ADC**), **actuators** (convert electrical signals to physical movement), inkjet/laser/3D printers, OLED/LCD displays, Braille terminals/speakers (accessibility)."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_jun_2025_q01",
+        "title": "H446/01 (June 2025) Q1",
+        "marks": 17,
+        "question_excerpt": "1 Charlie is about to study a computer games design course at university. He needs to purchase a computer to allow him to design and edit the graphics in his games, including video files. (a) Charlie’s computer contains a data bus, an address bus and a control bus. State the purpose of each of these three buses. Data bus .....................................",
+        "ms_excerpt": "(a)\n1 mark max for each correct bus to max 3.\nData bus\no Transmits/carries data/instructions (between the hardware\ncomponents / between CPU and memory).\nAddress bus\no Transmits/carries the (memory) address/location (where data will\nbe sent to/retrieved from).\nControl bus\no Transmits/carries (control) signal(s) (to control/coordinate CPU\noperations).\nQuestion\nAnswer\nMark\nGuidance\n(b)\n(i)\n1 mark for input device with a suitable example and 1 mark for output\ndevice with suitable example to max 4 e.g.:\nInput Device\n● Keyboard …\n● …Allow him to enter the game instructions / test the game\n● Mouse…\n● …Allow him to select/manipulate objects in graphi"
+      },
+      {
+        "id": "ocr_h446_01_june_2019_q01",
+        "title": "H446/01 (June 2019) Q1",
+        "marks": 13,
+        "question_excerpt": "1 A company releases an in-home virtual assistant called ‘Bertie Butler’. The device, when placed in a room, listens out for the phrase “Hey Bertie”. When someone says that phrase it then listens to the question that follows and tries to give a relevant answer. Bertie Butler has a number of built-in input and output devices. (a) Name one input device and one",
+        "ms_excerpt": "Question Answer\nMarks\nComments\na\nInput Device\nDo not award “…listen out for the phrase “Hey Bertie””\nAward any appropriate input/output device\nMicrophone…\n…To allow the device to hear spoken\nrequests.\nAO1.2\n(2)\nAO2.1\n(2)\nButtons…\n…To turn the device off or on / To mute\ndevice/ to put device in privacy mode\n(max 1 device name, max 1 reason)\nOutput Device\nSpeaker…\n…To play the device’s responses\nLEDs…\n…To indicate the device is on/listening\nScreen…\n…To show visual information\n(max 1 device name, max 1 reason)\nb\n−\nSystem software/software used to\nmanage the device\n−\nWhich is built into the device itself\n−\nStored in the device’s ROM/cannot be\ncha"
+      },
+      {
+        "id": "ocr_h446_01_june_2019_q04",
+        "title": "H446/01 (June 2019) Q4",
+        "marks": 11,
+        "question_excerpt": "4 Traditionally films have been distributed on optical media such as DVDs. (a) Giving an example other than DVDs, describe what is meant by the term ‘optical media’. [2] (b) Give one advantage of films being distributed using optical media. [1] Adding a DVD drive to a computer would often require the installation of a piece of software called a device driver",
+        "ms_excerpt": "for correct description)\na\nOne from\n−\nread/written to, using a laser\n−\nread/written onto a reflective surface\n−\ndata is stored using pits and lands\nPlus example\n−\nEg. Blu-Ray/CD\n(1 per - , max 2)\nAO1.1\nAccept legacy media such as laserdisc and videodisc.\nDo not accept DVD variants (DVD-R, DVD-RW etc)\nb\n−\nCheap to produce/buy\n−\nCapacity big enough to hold film\n−\nRobust enough to be used over long\nperiods/ moved around\n−\nPortable\n−\nDoes not need an internet connection\n(1 per - , max 1)\nAO1.1\nc\nA program that enables communication\nbetween an operating system and a\n(hardware) device.\nAO1.1\nd\nAdvantages\n−\nCan access film (and indeed entire\nlibrary"
+      },
+      {
+        "id": "ocr_h446_01_sam_q06",
+        "title": "H446/01 (Sample Assessment Materials) Q6",
+        "marks": 9,
+        "question_excerpt": "6 People burn calories as they move around. ‘FitFeet’ trainers come with an attachable device. This device estimates the calories burnt by the user whilst wearing the trainers. Users can then upload this information to their computers. (a) Describe a sensor that the device might include to help monitor calories burnt. …………………………………………………………………………………………………………",
+        "ms_excerpt": "(a)\n•\nAltimeter (1 – AO1.2) when the wearer is\nascending/descending (1 – AO2.1).\n•\nAccelerometer (1 – AO1.2) measure forces on\ndevice when it moves (1 – AO2.1).\n•\nGyroscope (1 – AO1.2) to measure if wearer\nturns (1 – AO2.1).\nAO1.2\n(1)\nAO2.1\n(1)\nUp to 2 marks for a valid description.\nMaximum 1 mark for demonstrating understanding (AO1.2).\nMaximum 1 mark for applying knowledge and\nunderstanding (AO2.1).\nDo not accept ‘movement sensor’ or ‘motion sensor’.\n(b)\n•\nDevice is likely to undergo lots of sudden\nmovement (1 – AO1.2) magnetic hard drives can\nbe susceptible to damage if moved quickly (1 –\nAO3.3) due to the head coming into contact with\nthe"
+      }
+    ]
+  },
+  {
+    "id": "cs_1_2_1",
+    "spec_code": "1.2.1",
+    "title": "1.2.1 Systems Software (OS, Memory, Scheduling, Interrupts, VMs)",
+    "track": "comp_01",
+    "module": "1.2 Software & Development",
+    "chapters": [
+      7,
+      8
+    ],
+    "a_level_only_points": [
+      "(b) Paging/segmentation details",
+      "(d) Scheduling algorithms",
+      "(h) Virtual machines"
+    ],
+    "spec_checklist": [
+      "(a) Need for, function and purpose of operating systems.",
+      "(b) Memory Management (paging, segmentation and virtual memory).",
+      "(c) Interrupts, ISRs, and role within the Fetch-Decode-Execute Cycle.",
+      "(d) Scheduling: Round Robin, FCFS, MLFQ, Shortest Job First, Shortest Remaining Time.",
+      "(e) Distributed, embedded, multi-tasking, multi-user and Real Time operating systems.",
+      "(f) BIOS. (g) Device drivers. (h) Virtual machines."
+    ],
+    "sections": [
+      {
+        "heading": "Core OS Functions, BIOS, Device Drivers & Virtual Machines",
+        "markdown": "- **Operating System purpose:** Acts as an **interface between hardware and user/applications**, hides hardware complexity, and manages resources: **memory management**, **process scheduling**, **interrupt handling**, **file/disk management**, **I/O & peripheral management**, **user accounts/security**, and **GUI/CLI**.\n- **BIOS (Basic Input/Output System):** Firmware stored in **ROM** (settings in CMOS/flash). Runs **POST (Power-On Self-Test)** to verify RAM/hardware, initialises devices, and loads the **OS bootloader** from secondary storage into RAM.\n- **Device Drivers:** OS-specific software translating **generic OS commands** into **hardware-specific instructions** for a peripheral (and vice versa).\n- **Virtual Machines (VMs):** Software **emulating a physical computer system**. Two key OCR uses:\n  1. **Running a guest OS inside a host OS** (testing malware safely, cross-platform development, server consolidation, running legacy apps).\n  2. **Running intermediate code (bytecode)** e.g. **Java Virtual Machine (JVM)** — *write once, run anywhere* (portable across platforms; slightly slower than native compiled code because bytecode is interpreted/JIT-compiled)."
+      },
+      {
+        "heading": "Memory Management: Paging vs Segmentation vs Virtual Memory",
+        "markdown": "- **Paging:** Splits memory and programs into **fixed-size blocks (pages)** stored in **physical frames** (need not be contiguous). Tracked by a **page table**. Causes **internal fragmentation** (last page partially empty).\n- **Segmentation:** Splits memory/programs into **variable-size logical blocks (segments)** matching program structure (e.g. subroutines, arrays, data). Tracked by a **segment table**. Causes **external fragmentation** (gaps too small between segments).\n- **Virtual Memory:** Uses a section of **secondary storage (HDD/SSD)** as an extension of RAM when RAM is full. Inactive **pages are swapped out to disk** (page out) and reloaded on demand (**page fault** → swap in).\n> **Examiner Trap (Disk Thrashing):** If RAM is severely overcommitted, the OS spends more time **swapping pages between RAM and disk than executing instructions** → severe slowdown (**thrashing**)."
+      },
+      {
+        "heading": "Interrupts, ISRs & the FDE Cycle",
+        "markdown": "An **interrupt** is a **signal sent from hardware or software to the processor** indicating an event needing immediate attention (e.g. key press, printer out of paper, division by zero, timer tick, page fault).\n1. Processor **completes the current FDE cycle** (after Execute).\n2. **Checks the interrupt register** — is there a higher-priority interrupt than current task?\n3. If yes: **saves current CPU registers (PC, ACC, etc.) onto a stack** so the task can resume later.\n4. Loads the **start address of the Interrupt Service Routine (ISR)** into the **PC** and executes the ISR.\n5. (If a higher-priority interrupt arrives during the ISR, current ISR state is pushed to stack → nested interrupts.)\n6. On completion: **pops saved register values from the stack** back into CPU registers and resumes the interrupted program.\n- **Polling vs Interrupts:** Interrupts are more efficient because the CPU does useful work instead of repeatedly checking device status."
+      },
+      {
+        "heading": "Scheduling Algorithms & Types of Operating System",
+        "markdown": "| Algorithm | Type | How It Works | Key Advantage | Key Drawback |\n|---|---|---|---|---|\n| **Round Robin (RR)** | Pre-emptive | Each job gets a fixed **time slice (quantum)**; moves to back of queue if unfinished | **Fair**, good response time for interactive users | Overhead of frequent **context switching**; long jobs take longer |\n| **First Come First Served (FCFS)** | Non-pre-emptive | Jobs run strictly in **arrival order** | Simple, zero starvation | **Convoy effect** (short jobs wait behind long jobs) |\n| **Shortest Job First (SJF)** | Non-pre-emptive | Picks job with **smallest total execution time** | **Minimises average waiting time** | **Starvation** of long jobs; requires knowing runtime in advance |\n| **Shortest Remaining Time (SRT)** | Pre-emptive | Always runs job with **least time remaining** (pre-empts if shorter job arrives) | Very low wait time for short jobs | **Starvation** of long jobs + overhead |\n| **Multi-Level Feedback Queues (MLFQ)** | Pre-emptive | Multiple queues with **different priorities & time slices**; CPU-bound jobs move down, I/O-bound stay high | Balances short interactive jobs & long batch jobs | Complex to implement & tune |\n\n- **OS Types:**\n  - **Distributed:** Coordinates **multiple networked computers** so they appear as **one single system** sharing processing/data.\n  - **Embedded:** Dedicated, minimal OS inside a specific hardware device (washing machine, ECU) — fast, small footprint, stored in ROM.\n  - **Multi-tasking:** Appears to run multiple programs simultaneously via rapid **time-slicing**.\n  - **Multi-user:** Allows **many users simultaneously** on one powerful mainframe/server, keeping files/resources isolated.\n  - **Real-Time (RTOS):** Guarantees **response within a strict, predictable time limit** (critical for fly-by-wire, ABS brakes, medical monitors)."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_jun_2024_q02",
+        "title": "H446/01 (June 2024) Q2",
+        "marks": 24,
+        "question_excerpt": "2 An embedded system is often a small device that is designed to carry out a limited number of specialised tasks. Professional athletes sometimes wear small embedded systems called fitness trackers in their shirts. These can be used to track their speed, position, heart rate and other performance data during an event. The tracker transmits this data to a pit",
+        "ms_excerpt": "(a)\n1 mark max for input device and 1 mark max for reason:\n● Heart rate sensor\n● Detects athlete’s electrical activity / heart rate\n● GPS (receiver)\n● Mapping the athlete’s movement / position/ speed\n● Accelerometer/gyroscope/motion sensor\n● To track the players acceleration/speed/movement/\ncounting steps/measuring orientation\n● Button\n● To allow the athlete to turn it on/off\nAllow other suitable input devices as long as they\nare suitable for the scenario and an input device\ne.g.\nthermometers, light and UV sensors, skin\nresponse sensors, magnetometers, gyrometer,\nECG\nNo FT for use if incorrect device\nUse must be related to the fitness tracker"
+      },
+      {
+        "id": "ocr_h446_01_june_2018_q02",
+        "title": "H446/01 (June 2018) Q2",
+        "marks": 17,
+        "question_excerpt": "2 A software company decides to build an operating system for OCR smart watches. (a) Memory management is one of the functions of an operating system. (i) List three functions, other than memory management, of an operating system. 1 \b������������������������������������������������������������������������������������������������������������������������������",
+        "ms_excerpt": "Question\nAnswer\nMark\nGuidance\na\ni\n- Provide a (user) interface\n- Manage hardware/peripherals\n- Manage CPU usage / handles interrupts\n- Provide security\n- Provide platform to run other software\n- Provide utilities for system maintenance\n(1 Mark per -, Max 3)\n(AO1.1)\nIf candidate names utility software, allow BP6\nii\nPaging\n(AO1.1)\niii\n- Operating system uses area of secondary storage\nas virtual memory.\n- Move unused pages/parts (of program A and/or\nB) into virtual memory\n- Load program C into (physical) memory.\n(1 Mark per -, Max 3)\n(AO2.1)\nQuestion\nAnswer\nMark\nGuidance\nb\ni\n- Tags to make “Features” a heading (accept h1,\nh2, h3 etc.)\n- Correct "
+      },
+      {
+        "id": "ocr_h046_01_jun_2022_q01",
+        "title": "H046/01 (June 2022) Q1",
+        "marks": 14,
+        "question_excerpt": "1 Arnold has several computing devices around his home. Each device has an operating system installed. (a) Arnold has a PC which has a Basic Input Output System (BIOS). Describe what is meant by the term ‘BIOS’. ............................................................................................................................................. [2] (b",
+        "ms_excerpt": "Quest o\ns e\na\nGu da ce\n(a)\n1 mark per bullet up to a maximum of 2 marks, e.g:\n•\nStored in ROM\n•\nTests hardware/components (are working)\n•\nBoots up the operating system\nAO1.2\n(2)\nAccept description of POST/Power On Self Test\nfor BP2\nAccept loads up instead of boots up (BP3)\n(b)\n(i)\n1 mark for any of the following bullet points:\n•\nRound Robin\n•\nMulti-level feedback queues\n•\nShortest job first\n•\nShortest time remaining\nAO1.1\n(1)\nDo not Allow:\n•\nFirst come First Served\n(b)\n(ii)\n1 mark per bullet up to a maximum of 2 marks, e.g:\n•\nJobs dispatched on a FIFO basis\n•\nEach job/packet is equal priority\n•\nEach job/packet switch has the same processing\nt"
+      },
+      {
+        "id": "ocr_h046_01_jun_2024_q03",
+        "title": "H046/01 (June 2024) Q3",
+        "marks": 13,
+        "question_excerpt": "3 A secondary school is upgrading their computers. They decide to install “thin client” computers. A thin client computer is when users access their computer in the usual way with a keyboard, mouse and monitor. However, all processing takes place on the virtual machine on a server rather than the computer at their desk. (a) (i) Describe one advantage of usin",
+        "ms_excerpt": "Quest o\ns e\na\nGu da ce\n(a)\n(i)\n•\nAllows for more efficient use of computing resources\n•\n… Less likely to have workstations run idle\n•\n… can allocate more resources to power users\ndynamically\nOr\n•\nThin clients are cheaper than desktops…\n•\n…which could save the school money.\nOr\n•\nThin clients are often physically smaller than desktops…\n•\n…allowing more desk space/workspace for staff/students.\nAO2.1\n(2)\nAccept other valid reasons with a suitable\njustification\n(a)\n(ii)\n•\nCan cause network overload…\n•\n…if the network does not have sufficiently good bandwidth\n•\nCould create process lag…\n•\n…If lots of large processes run at the same time\n•\nIf a virt"
+      }
+    ]
+  },
+  {
+    "id": "cs_1_2_2",
+    "spec_code": "1.2.2",
+    "title": "1.2.2 Applications Generation & Translators",
+    "track": "comp_01",
+    "module": "1.2 Software & Development",
+    "chapters": [
+      9,
+      10
+    ],
+    "a_level_only_points": [
+      "(e) Stages of compilation",
+      "(f) Linkers, loaders & libraries"
+    ],
+    "spec_checklist": [
+      "(a) Nature of applications, justifying suitable applications for a specific purpose.",
+      "(b) Utilities. (c) Open source vs closed source.",
+      "(d) Translators: Interpreters, compilers and assemblers.",
+      "(e) Stages of compilation (lexical analysis, syntax analysis, code generation and optimisation).",
+      "(f) Linkers and loaders and use of libraries."
+    ],
+    "sections": [
+      {
+        "heading": "Utilities, Applications & Open vs Closed Source",
+        "markdown": "- **Utility software:** Small system program performing a **specific task related to the upkeep/maintenance of the computer** (e.g. antivirus, **disk defragmenter**, compression, backup, encryption, system monitor).\n- **Open Source vs Closed Source:**\n  - **Open Source:** **Source code is publicly available**; anyone can view, modify, redistribute (often free, community-supported). *Cons:* May lack formal support/warranty, potential unpatched security flaws or compatibility drift.\n  - **Closed Source (Proprietary):** **Source code is hidden / compiled executable only**; protected by copyright/licence. *Pros:* Vendor support, rigorous testing, polished UI, IP protection. *Cons:* Costly licence, cannot customise or audit for backdoors."
+      },
+      {
+        "heading": "Translators & Stages of Compilation",
+        "markdown": "| Translator | Input → Output | Key Exam Points |\n|---|---|---|\n| **Compiler** | High-level → **machine/object code** (whole program once) | Fast execution; **protects source code**; lists **all errors after pass**; platform-dependent |\n| **Interpreter** | High-level → executes **line by line** | Easier debugging (stops at **first error**); **portable** (needs interpreter); **slower** execution |\n| **Assembler** | **Assembly language** → machine code | Nearly **1-to-1** mapping between mnemonics and opcodes |\n\n### Four Stages of Compilation (OCR Verbatim Order!)\n1. **Lexical Analysis:** Removes **comments and whitespace**; converts source code into a stream of **tokens**; stores **identifiers/variables/constants in the symbol table**; flags invalid lexical symbols.\n2. **Syntax Analysis:** Checks tokens against the language's **grammar rules** (often using **BNF / syntax trees / parse tree**); outputs **syntax errors** if rules violated; generates Abstract Syntax Tree (AST).\n3. **Code Generation:** Translates syntax tree into **machine/object code** (or intermediate code).\n4. **Code Optimisation:** Improves generated code to run **faster** and/or use **less memory** (e.g. removing redundant/unreachable dead code, loop unrolling, replacing slow ops with bit shifts) — *note: can increase compile time.*\n\n### Linkers, Loaders & Libraries\n- **Library:** Collection of **pre-written, pre-tested, compiled reusable subroutines** (saves time, reliable, consistent).\n- **Linker:** Combines **object code modules** with required **library routines** into one executable (**static linking** embeds copy → bigger file, works standalone; **dynamic linking / DLL** links at runtime → smaller file, easy shared updates).\n- **Loader:** Part of the OS that **copies the executable from secondary storage into RAM** and prepares it (adjusting addresses) for execution."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_jun_2023_q01",
+        "title": "H446/01 (June 2023) Q1",
+        "marks": 27,
+        "question_excerpt": "1 A small manufacturing business uses networked computers with closed source application software installed. (a) A spreadsheet application package is used to calculate employee’s wages. (i) Give one benefit of using a spreadsheet application for this task compared to calculating wages manually. ................................................................",
+        "ms_excerpt": "Q\n(a)\n(i)\ne.g.\n●\nFewer mistakes (likely to be made) // More accurate\n●\nFaster as you can apply the same formula to\nmultiple cells // By example\n●\nWhat-if analysis can be performed\n●\nValues can be changed and results automatically\n(re)calculated (by using formulas)\n●\nCan be shared electronically\nDo not accept “faster” on its own without clarification of\nwhat/why it is faster.\n(ii)\ne.g.\n●\nDatabase/DBMS\n● …to store/query/sort data about\ncustomers/staff/stock\n●\nWord processor\n● …to create documents / letters / invoices for\nclients/staff\n●\nPresentation software\n● …to create presentations for clients/staff\n●\nEmail software\n● …for staff to communica"
+      },
+      {
+        "id": "ocr_h446_01_jun_2022_q05",
+        "title": "H446/01 (June 2022) Q5",
+        "marks": 23,
+        "question_excerpt": "5 A programmer creates this function shown in Fig. 5 using a high-level language. function mystery(x,y) total = x + y while x >= 10 then x = x – 10 y = y – 10 total = total + x + y endwhile return total endfunction Fig. 5 (a) (i) State the value output by the line print(mystery(10,20)) .........................................................................",
+        "ms_excerpt": "Q\n(a)\n(i)\n● 40\nCAO\n(ii)\n● 70\nCAO\n(iii)\n● 300\nCAO\n(b)\n(i)\n● To convert (high-level or assembly) code to low level/machine code\nDo not allow answers referring to making\nthe program executable, given in question.\n(ii)\n● Compiler translates code all at once/before it’s executed\n● Interpreter translates code line by line / during runtime\n● Compiler produces executable file for reuse // Doesn’t need to be\ntranslated everytime it is run\n● Interpreter needs to re-translate next time program is run\n● Compiler lists all errors//Compiled code doesn’t run if there are any\nerrors\n● Interpreter stops at the first error\n● Compiled programs have the source c"
+      },
+      {
+        "id": "ocr_h046_01_june_2016_q04",
+        "title": "H046/01 (June 2016) Q4",
+        "marks": 17,
+        "question_excerpt": "4 A programmer spends her spare time contributing to an open source application that converts video files from a range of formats to one which uses lossy compression. (a) Describe what is meant by the term ‘open source software’. ..................................................................................................................................",
+        "ms_excerpt": "4 a\n Source code is freely available…\n …for others to amend/examine/recompile\nAO1.1\nb\n (An algorithm that) makes a file storage space/\nsize smaller …\n ... but accuracy with which it represents data is\nreduced/information is lost in the process.\nAO1.1\nc\n function takes in all three parameters and returns a\nstring.\n Calculates file size correctly.\n Files under 1000MB quoted in MB\n Files 1000MB or over quoted in GB\nAO3.2\nExample\nfunction estimateFileSize(pixels, framesPerSec, lengthMins)\noutput = ””\nfileSize = pixels * framesPerSec * lengthMins * 0.0013\nif fileSize > 1000000 then\nfileSize = fileSize / 1000000\noutput = str(fileSize) + ”GB"
+      },
+      {
+        "id": "ocr_h446_01_november_2020_q09",
+        "title": "H446/01 (November 2020) Q9",
+        "marks": 11,
+        "question_excerpt": "9 (a) Imogen buys a desktop computer. It comes with an operating system installed. (i) Describe two ways that an operating system could manage physical memory. 1 ........................................................................................................................................ 2 ...........................................................",
+        "ms_excerpt": "Question\nAnswer\nMark\nGuidance\n(a)\ni\n•\nPaging\n•\n…blocks of memory of equal size / fixed size\n•\nSegmentation\n•\n…blocks of memory split logically /variable size\nAO1.2\nii\ne.g.\n•\nSecurity\n•\n…does not let programs access memory reserved\nfor other programs.\n•\nMultitasking\n•\n...allows multiple programs to run at once\nAO1.2\niii\n•\n(Currently unneeded) pages moved from memory to\nsecondary storage\n•\n…to create room in memory\n•\npages moved back to memory when required\nAO1.1\n(b)\n•\nSoftware/program\n•\n…that allows the operating system to communicate\nwith hardware\nExamples:\n•\nPrinter driver\n•\nWebcam driver\n•\nSound card driver\n•\nGraphics card driver etc.\nAO1.1"
+      }
+    ]
+  },
+  {
+    "id": "cs_1_2_3",
+    "spec_code": "1.2.3",
+    "title": "1.2.3 Software Development Methodologies",
+    "track": "comp_01",
+    "module": "1.2 Software & Development",
+    "chapters": [
+      11,
+      12
+    ],
+    "a_level_only_points": [],
+    "spec_checklist": [
+      "(a) Understand Waterfall lifecycle, Agile methodologies, Extreme Programming (XP), Spiral model, and Rapid Application Development (RAD).",
+      "(b) Relative merits and drawbacks of different methodologies and when they might be used.",
+      "(c) Writing and following algorithms."
+    ],
+    "sections": [
+      {
+        "heading": "SDLC Methodologies (OCR Comparison Matrix)",
+        "markdown": "| Methodology | Key Principle | Pros | Cons | Best Used When |\n|---|---|---|---|---|\n| **Waterfall** | **Linear/sequential stages** (Analysis → Design → Implementation → Testing → Maintenance); finish one before next | Simple to manage; **clear milestones & documentation**; predictable cost/schedule | **Inflexible** to changing requirements; working software only seen **at the very end** | Requirements are **fixed/clear** (safety-critical, small/well-understood) |\n| **Agile** | **Iterative & incremental** sprints; continuous **end-user feedback**; adapts quickly to change | Early working software; **high user satisfaction**; handles changing requirements | Harder to predict final cost/deadline; requires **frequent user availability**; lighter docs | Requirements **likely to change**; modern apps/web |\n| **Extreme Programming (XP)** | Agile variant using **pair programming**, **test-driven development**, short releases, **on-site customer** | **Very high code quality**; fewer bugs; fast feedback | **Double developer hours** for pair programming; needs dedicated on-site client | Small teams building high-reliability evolving software |\n| **Spiral Model** | **Iterative loops** with explicit **risk analysis** each cycle (Objectives → Risk → Prototype/Build → Review) | **Identifies/mitigates high risks early**; stakeholder review each loop | **Expensive & complex**; risk analysis needs specialists | **Large, expensive, high-risk** projects (aerospace, banking) |\n| **RAD (Rapid Application Dev)** | Fast **iterative prototyping** with **workshops**, reusable components & CASE tools | **Very fast delivery**; stakeholders see/refine UI early | Poor **scalability / maintainability**; performance/security can be sacrificed | **Tight deadlines**, UI-heavy / business apps |\n\n> **9/12-Mark Essay Tip:** Always link your recommendation explicitly to **the scenario** (e.g. client availability, budget, risk level, likelihood of requirements changing) and give **both** pros and cons before a justified conclusion."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_sam_q01",
+        "title": "H446/01 (Sample Assessment Materials) Q1",
+        "marks": 23,
+        "question_excerpt": "1 A software company decides to release a duplicate file finder which it has named “De- Duplicator”. Duplicate files are files that are exactly the same (bit for bit identical). Space is often wasted on computers by having multiple versions of the same file. Duplicate file finders are programs that find and identify duplicate files on a hard drive so that th",
+        "ms_excerpt": "Question\nAnswer\nMarks\nGuidance\n(a)\n•\nA utility performs a specific task (1) and is usually\nrelated to the upkeep of the system (1).\n•\nExamples of a utility include a virus checker\n(1)/disk defragmenter (1).\nAO1.1\n(2)\nUp to 2 marks for a valid description.\n(b)\n•\nAccounts.doc, budget.xls (1).\n•\nFollowed by beach.jpg, sunset.jpg, hotel.jpg (in\nany order) (1).\n•\nFollowed by tournament.xls (1).\nAO2.1\n(3)\nFor 3 marks.\nIf answer includes directory names ignore the directories\nand just mark order of files.\n(c)\n(i)\n•\nLow chance of collision (i.e. different inputs giving\nsame output) (1 – AO1.2) to reduce risk of\ndifferent files being marked as the sam"
+      },
+      {
+        "id": "ocr_h446_01_june_2019_q06",
+        "title": "H446/01 (June 2019) Q6",
+        "marks": 14,
+        "question_excerpt": "6 A company makes anti-virus software. Anti-virus software is an example of a utility. (a) Define the term ‘utility’. [2] (b) State how an application differs from a utility. [1] In order to keep up to date with the latest virus threats, the company is continually updating their software. The programmers use an Extreme Programming approach when developing th",
+        "ms_excerpt": "response is not worthy of credit.\na\n−\nA program with one purpose/piece of\nsystem software\n−\n…used for the upkeep/maintenance of\nthe system\n(1 per -, max 2)\nAO1.1\nb\n−\nApplication performs tasks for the user\n(rather than computer).\n−\nPerforms generic (rather than specific)\ntasks\nAO1.2\nc\n−\nExtreme programming is a software\ndevelopment methodology.\n−\nFocus is on good quality code\n−\nIt is an agile paradigm\n−\nit is designed to allow development to\nrespond to changing user\nrequirements.\n−\nInvolves paired programing\n−\nProgram is regularly reviewed/iterative\nprocess.\nSuited to this scenario as…\n−\nTypes of virus/threat is continually\nchanging/updating\n"
+      }
+    ]
+  },
+  {
+    "id": "cs_1_2_4",
+    "spec_code": "1.2.4",
+    "title": "1.2.4 Types of Programming Language, LMC & OOP",
+    "track": "comp_01",
+    "module": "1.2 Software & Development",
+    "chapters": [
+      13,
+      14,
+      58
+    ],
+    "a_level_only_points": [
+      "(d) Modes of addressing",
+      "(e) Object-oriented concepts"
+    ],
+    "spec_checklist": [
+      "(a) Need for and characteristics of a variety of programming paradigms.",
+      "(b) Procedural languages.",
+      "(c) Assembly language (including Little Man Computer instruction set).",
+      "(d) Modes of addressing memory (immediate, direct, indirect, indexed).",
+      "(e) Object-oriented languages (classes, objects, methods, attributes, inheritance, encapsulation, polymorphism)."
+    ],
+    "sections": [
+      {
+        "heading": "Programming Paradigms & OOP Core Definitions (MS-Exact)",
+        "markdown": "- **Procedural (Imperative):** Step-by-step **sequence of instructions** using sequence, selection, iteration & subroutines (e.g. C, Python procedural). Good for straightforward/linear problems.\n- **Declarative:** States **what** result is wanted, not **how** (e.g. **SQL** queries, **Prolog** facts/rules, **functional** languages like Haskell). Great for databases, AI/expert systems, parallel computation (no side effects).\n- **Assembly / Low-level:** Hardware-specific mnemonics; **direct control of CPU/registers/memory**, fast & compact; harder to write/maintain, non-portable.\n- **Object-Oriented (OOP):** Models real-world entities as **objects** combining data (**attributes**) and behaviour (**methods**):\n  - **Class:** **Blueprint/template** defining attributes and methods.\n  - **Object:** An **instance** of a class.\n  - **Encapsulation:** **Bundling attributes and methods together** inside a class and **restricting direct access** to attributes (`private`), exposing controlled access via **public getters/setters** (prevents accidental/invalid modification).\n  - **Inheritance:** A **subclass (child) inherits attributes and methods from a superclass (parent)** — promotes **code reuse** and allows overriding/adding features.\n  - **Polymorphism:** **Same method name behaves differently** depending on the object/class calling it (method **overriding** in subclasses or overloading)."
+      },
+      {
+        "heading": "Little Man Computer (LMC) — Complete 11-Instruction Set",
+        "markdown": "| Mnemonic | Code | Meaning |\n|---|---|---|\n| `INP` | `901` | Copy value from **Input** tray into **ACC** |\n| `OUT` | `902` | Copy value from **ACC** to **Output** tray |\n| `ADD xx` | `1xx` | `ACC = ACC + memory[xx]` |\n| `SUB xx` | `2xx` | `ACC = ACC - memory[xx]` |\n| `STA xx` | `3xx` | Store **ACC** into `memory[xx]` |\n| `LDA xx` | `5xx` | Load `memory[xx]` into **ACC** |\n| `BRA xx` | `6xx` | **Branch always** (`PC = xx`) |\n| `BRZ xx` | `7xx` | **Branch if `ACC == 0`** |\n| `BRP xx` | `8xx` | **Branch if `ACC >= 0`** (positive **or zero**!) |\n| `HLT` | `000` | Stop execution |\n| `DAT [v]` | — | Reserve memory mailbox for data (optionally initialised to `v`) |\n\n> **Examiner Trap:** `BRP` branches when **`ACC >= 0`** (zero IS positive in LMC!). Always trace `PC`, `ACC`, and every `DAT` variable in a trace table when checking loops."
+      },
+      {
+        "heading": "Four Memory Addressing Modes",
+        "markdown": "| Mode | What the Operand Holds | Why It's Used |\n|---|---|---|\n| **Immediate** | The **actual data value** itself (e.g. `ADD #5`) | Fast constants — no memory fetch needed |\n| **Direct** | The **memory address** holding the data (e.g. `ADD 20`) | Standard variable access (limited by address bits in instruction) |\n| **Indirect** | The address of a **memory location containing the actual address** (pointer) | Access **larger address spaces** than fit in operand; dynamic pointers |\n| **Indexed** | Base address + value in the **Index Register (IX)** | Stepping cleanly through **arrays / lists** by incrementing `IX` |"
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_jun_2023_q04",
+        "title": "H446/01 (June 2023) Q4",
+        "marks": 25,
+        "question_excerpt": "4 A team of programmers create a robot that will be used in a factory. The robot will be able to do the work of multiple humans. The programmers discuss whether to write the instructions for the robot in assembly language or a high-level language. (a) Describe two differences between assembly language and high-level languages. Difference 1 ..................",
+        "ms_excerpt": "(a)\n(i)\n●\nAssembly language uses mnemonics\n●\nHLL uses English-like words\n●\nAssembly language uses an assembler to\nconvert to machine code\n●\nHLL uses a translator (compiler/interpreter) to\nconvert to machine code\n●\nAssembly language is a one-to-one conversion\nto machine code\n●\nHLL may produce multiple lines of machine code\nper line of code // one-to-many\n●\nAssembly language requires more knowledge of\nthe processor // allows direct control of the\nprocessor\n●\nHLL provides more abstraction // requires less\nknowledge of the processor\n●\nAssembly language is likely to be specific to the\nprocessor type used // is machine dependent\n●\nHLL is portable /"
+      },
+      {
+        "id": "ocr_h046_01_sam_q02",
+        "title": "H046/01 (Sample Assessment Materials) Q2",
+        "marks": 22,
+        "question_excerpt": "2 InterMovie is a service that allows users to stream movies over the Internet. (a) When users have played a movie it remains stored in a cache on the user’s computer. This means that someone wanting to access the same film in future can stream it from other users rather than directly from the company’s servers. (i) State what this network model is called. …",
+        "ms_excerpt": "(a)\n(i)\n\nPeer to peer (1).\nAO1.1\n(1)\nFor 1 mark.\nAccept hybrid of client-server and peer to peer.\n(ii)\n\nPeer to peer means there isn’t a reliance on the\ncompany’s server (1) and its connection to the\nInternet (1).\n\nThis means it hasn’t got to invest in lots of\nhardware and bandwidth (1) and the system is\nlikely to be more fault tolerant (1).\nAO2.1\n(2)\nUp to 2 marks for a valid explanation that demonstrates\napplication of knowledge and understanding to given\ncontext.\nQuest o\ns e\na\ns\nGu da ce\n(b)\n(i)\n\nA primary key must have a unique value for\neach record (1 – AO1.2) – however it is\npossible for two films to have the same name\n(1 – AO2.1).\n"
+      },
+      {
+        "id": "ocr_h446_01_jun_2022_q01",
+        "title": "H446/01 (June 2022) Q1",
+        "marks": 20,
+        "question_excerpt": "1 A charity uses a desktop computer to record financial donations that it receives. The computer contains a single core, 2.4GHz processor with 2MB cache. (a) The processor uses the Von Neumann architecture. (i) Describe what is meant by the term ‘Von Neumann architecture’. ......................................................................................",
+        "ms_excerpt": "Q\n(a)\n(i)\n● Both data and instructions share the same memory\n● Instructions and Data stored in same format\n● A single set of buses / same bus for instructions &\ndata (to connect CPU to Memory and I/O)\n● Has a (single) control unit\n● Has an ALU.\n● Has ways to input and output.\n● Has access to storage,\n● Works sequentially through instructions // follows\nFetch-execute cycle\n● (Special) registers within CPU\n● Based on stored program concept\n(ii)\n● Separate memory for data and instructions / Multiple\nmemory units\n● Different (sets of) buses one for instructions & one\nfor data/ instructions and data can be accessed\nconcurrently.\n(b)\n● Higher/faste"
+      },
+      {
+        "id": "ocr_h446_01_november_2020_q02",
+        "title": "H446/01 (November 2020) Q2",
+        "marks": 17,
+        "question_excerpt": "2 A supermarket uses an object-oriented approach to organise items that it offers for sale. Part of the class definition for the ItemForSale class is shown below. class ItemForSale public itemName public price public discount … endclass (a) The discount attribute represents a percentage discount on the price. The discount can be between 0 and 50 (inclusive).",
+        "ms_excerpt": "Question\nAnswer\nMark\nGuidance\n(a)\n(i)\n•\nConstructor method definition (.e.g new)\n•\nitemname, price passed in as parameters (must use\ndifferent identifier names to the ones in the\nquestion)\n•\n…and assigned to attributes\n•\ndiscount attribute assigned to 0.\nAO3.2\nExample answer\npublic procedure new(nItemName, nPrice)\nitemname = nItemname\nprice = nPrice\ndiscount = 0\nendprocedure\nLook out for alternative notation\ne.g.\nthis.itemname = itemName\n(ii)\n•\n1 mark for creating object with identifier\nmushypeas =\n•\n1 mark for creating object as type\nItemForSale\n•\nmark for parameters passed in as needed\nAO3.2\nExample answers\nmushypeas=new ItemForSale(\"mushy "
+      }
+    ]
+  },
+  {
+    "id": "cs_1_3_1",
+    "spec_code": "1.3.1",
+    "title": "1.3.1 Compression, Encryption & Hashing",
+    "track": "comp_01",
+    "module": "1.3 Exchanging Data",
+    "chapters": [
+      15
+    ],
+    "a_level_only_points": [
+      "(c) Asymmetric encryption details",
+      "(d) Hashing uses"
+    ],
+    "spec_checklist": [
+      "(a) Lossy vs Lossless compression.",
+      "(b) Run length encoding (RLE) and dictionary coding for lossless compression.",
+      "(c) Symmetric and asymmetric encryption.",
+      "(d) Different uses of hashing."
+    ],
+    "sections": [
+      {
+        "heading": "Lossy vs Lossless, RLE & Dictionary Coding",
+        "markdown": "- **Lossy compression:** **Permanently removes unnecessary/imperceptible data** (e.g. high frequencies in audio MP3, slight colour variation in JPEG). **Cannot reconstruct exact original**. **Much smaller file size**. Never use for text/source code/executables!\n- **Lossless compression:** **Exact original file can be completely reconstructed** with zero data loss (e.g. PNG, ZIP, FLAC, text/code).\n- **Run Length Encoding (RLE):** Replaces **consecutive repeated symbols/pixels** with `(value, count)` pairs (e.g. `AAAAABBBCC` → `5A 3B 2C`). Effective on flat graphics/icons; **can increase file size** if data rarely repeats!\n- **Dictionary coding:** Stores repeated **words/substrings in a dictionary** mapped to short integer codes/indices; text stores codes instead of full strings. Both dictionary **and** compressed data must be stored/sent to decompress (e.g. LZW, ZIP)."
+      },
+      {
+        "heading": "Symmetric vs Asymmetric Encryption & Hashing",
+        "markdown": "| Feature | Symmetric Encryption | Asymmetric Encryption |\n|---|---|---|\n| Keys | **Single shared secret key** for encrypt & decrypt | **Key pair**: **public key** (shared freely) + **private key** (kept secret) |\n| Key Exchange | **Problem:** key must be exchanged securely first | **No secret exchange needed** — sender uses receiver's **public key**; only receiver's **private key** decrypts |\n| Speed | **Very fast** (used for bulk data, e.g. AES) | **Slow** (heavy maths, e.g. RSA) — often used to exchange a symmetric session key (HTTPS/TLS) |\n| Digital Signature | Cannot prove sender identity alone | Sign hash with sender's **private key**; anyone verifies with sender's **public key** |\n\n- **Hashing:** **One-way mathematical function** mapping variable-length input to a **fixed-length digest**. **Irreversible** (cannot recover original from hash).\n  - **Key uses:** **Storing passwords** (store hash + random **salt** against rainbow tables), **data integrity / checksums** (verify downloaded file wasn't altered/corrupted), **hash tables** ($O(1)$ lookup), **digital signatures**, **caching/deduplication**."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_june_2018_q08",
+        "title": "H446/01 (June 2018) Q8",
+        "marks": 17,
+        "question_excerpt": "8 A student writes a program to apply a symmetric encryption algorithm to work on messages of up to 25 ASCII characters. (a) Describe what is meant by the term ‘ASCII’. \b��������������������������������������������������������������������������������������������������������������������������������������������������� [2] The encryption algorithm works in the ",
+        "ms_excerpt": "Question\nAnswer\nMark\nGuidance\na\n- American Standard Code for Information\nInterchange\n- A character set\n- Maps values to characters\n- Uses 7-bits/ 8-bits per character\n(1 Mark per -, Max 2)\n(AO1.1)\nb\nRow shift as below (1 Mark)\nP\nS E T O\nE\nT M C R\nS\nA G E S\nR\nP L E Y\nG\nG Q U O\nColumn Shift as below (1 Mark)\nG\nG Q U O\nP\nS E T O\nE\nT M C R\nS\nA G E S\nR\nP L E Y\n(AO1.2)\ncao\nQuestion\nAnswer\nMark\nGuidance\nc\n- Procedure correctly defined with parameters.\n- Procedure manipulates the correct row of grid.\n- Sensible use of for loop to iterate through the\narray without generating out of bounds\nexception.\n- Correctly shifts each row.\n(1 Mark per -, Max 4)\n("
+      },
+      {
+        "id": "ocr_h446_01_june_2017_q03",
+        "title": "H446/01 (June 2017) Q3",
+        "marks": 12,
+        "question_excerpt": "3 A charitable organisation is trying to make the works of William Shakespeare available to more people. (a) The organisation decides to make a copy of Shakespeare’s entire works available as a downloadable text file from its website. It further decides to compress the file before making it available to download. (i) State an advantage to the website’s visit",
+        "ms_excerpt": "3 a\ni\nDownloads quicker. (1)\nSaves user money by using less bandwidth/ on data\nusage. (1)\n(Max 1)\n(AO1.2)\nDo not accept ‘saves the user space on their device’.\nIi\nLossy takes away some of the information from the\noriginal. (1)\nLossless preserves all the information from the\noriginal. (1)\nWith text the loss of small amounts of information will\nmake it unreadable. (1)\n(AO1.1 – 2\nmarks\nAO2.1 -\n1mark)\nb\nMark Band 3–High Level (9-12 marks)\nThe candidate demonstrates a thorough knowledge and\nunderstanding of dictionary and run length encoding for\ncompression. The material is generally accurate and\ndetailed.\nThe candidate is able to apply their know"
+      },
+      {
+        "id": "ocr_h046_01_june_2017_q04",
+        "title": "H046/01 (June 2017) Q4",
+        "marks": 6,
+        "question_excerpt": "4 A delivery company sends parcels across the UK. (a) The company charges on the following basis: Parcels that have a volume of less than 0.3 m3 and weigh less than 4 kg cost £5 to send. • All other parcels cost £20 per m3 or £2 per kg, whichever is greater. • Examples Parcel A weighs 2.5 kg, has a volume of 0.1 m3 and costs £5 to send. Parcel B weighs 6 kg,",
+        "ms_excerpt": "( )\n4 a\n- Where weight is less than 4 and volume is less than\n0.3m3 returns 5… (1)\n- …And only when both weight<4 and volume is<0.3 (1)\n- Where weight is >= 4 and volume >= 0.3 it returns the\nlarger of weight * 2 if that is larger (than volume*20)…\n(1)\n- …and volume * 20 if that is larger (than weight * 2). (1)\nAO3.2\nExample\nfunction getCost(weight, volume)\nif weight < 4 and volume < 0.3 then\nreturn 5 (Accept getCost = 5)\nelse\ncost=weight*2\nif cost<volume*20 then\ncost=volume*20\nend if\nreturn cost (Accept getcost = cost)\nend if\nendfunction\nb\n- Customer and parcel are both entities (1)\n- 1:M relationship from customer to parcel (1)\nAO1.2\n(1)\nAO"
+      }
+    ]
+  },
+  {
+    "id": "cs_1_3_2",
+    "spec_code": "1.3.2",
+    "title": "1.3.2 Databases, Normalisation (3NF), SQL & ACID",
+    "track": "comp_01",
+    "module": "1.3 Exchanging Data",
+    "chapters": [
+      16,
+      17,
+      18,
+      19,
+      20
+    ],
+    "a_level_only_points": [
+      "(c) Normalisation to 3NF",
+      "(f) ACID & record locking"
+    ],
+    "spec_checklist": [
+      "(a) Relational database, flat file, primary/foreign/secondary keys, ERD, normalisation and indexing.",
+      "(b) Methods of capturing, selecting, managing and exchanging data.",
+      "(c) Normalisation to 3NF.",
+      "(d) SQL — Interpret and modify.",
+      "(e) Referential integrity.",
+      "(f) Transaction processing, ACID, record locking and redundancy."
+    ],
+    "sections": [
+      {
+        "heading": "Relational Databases, Keys & Normalisation (1NF → 2NF → 3NF)",
+        "markdown": "- **Flat file vs Relational DB:** Flat files cause **data redundancy** (duplicate data), **inconsistency / update anomalies**, and **insertion/deletion anomalies**. Relational DBs split data into linked tables (**entities**) sharing attributes.\n- **Primary Key (PK):** **Unique identifier** for each record in a table. **Composite key:** PK formed from 2+ attributes.\n- **Foreign Key (FK):** Attribute in one table that **references the Primary Key of another table** to link them.\n- **Secondary Key:** Additional **indexed attribute** (non-unique) used to **speed up searches/sorting** (e.g. Surname).\n- **Referential Integrity:** Rule ensuring **every foreign key value matches an existing primary key** in the linked table (prevents **orphan records** — e.g. deleting a customer who still has orders).\n\n### Normalisation Rules (OCR Exact!)\n- **1NF (First Normal Form):** **Atomic values** (only one value per field), **no repeating groups/attributes**, unique primary key.\n- **2NF (Second Normal Form):** Already in **1NF** + **no partial dependencies** (every non-key attribute depends on the **whole** composite primary key).\n- **3NF (Third Normal Form):** Already in **2NF** + **no transitive dependencies** (every non-key attribute depends **only on the primary key** — *\"the key, the whole key, and nothing but the key\"*)."
+      },
+      {
+        "heading": "SQL Essentials (OCR Appendix 5d)",
+        "markdown": "```sql\n-- Query with JOIN, filter & sort\nSELECT Student.Name, Course.Title\nFROM Student\nINNER JOIN Enrolment ON Student.StudentID = Enrolment.StudentID\nINNER JOIN Course ON Enrolment.CourseID = Course.CourseID\nWHERE Student.YearGroup = 13 AND Course.Level LIKE 'A%'\nORDER BY Student.Name ASC;\n\n-- Insert / Update / Delete\nINSERT INTO Student (StudentID, Name, YearGroup) VALUES (105, 'Sam', 13);\nUPDATE Student SET YearGroup = 13 WHERE StudentID = 104;\nDELETE FROM Enrolment WHERE CourseID = 'CS10';\n\n-- DDL\nCREATE TABLE Book (BookID INT PRIMARY KEY, Title VARCHAR(80), Price FLOAT);\nDROP TABLE OldTable;\n```\n> **Mark Scheme:** Always quote string literals in `'single quotes'`, include the `WHERE` clause on `UPDATE`/`DELETE`, and match `ON TableA.PK = TableB.FK` in `JOIN`s."
+      },
+      {
+        "heading": "Transaction Processing, ACID & Record Locking",
+        "markdown": "- **Atomicity:** Transaction is **all-or-nothing** — either **every** step succeeds and commits, or **none** apply (**rollback**).\n- **Consistency:** Transaction must take the database from **one valid state to another**, obeying all rules/constraints/referential integrity.\n- **Isolation:** **Concurrent transactions do not interfere** with each other — intermediate states are invisible until committed.\n- **Durability:** Once **committed**, changes are **permanently saved** (non-volatile) even after a power failure/crash.\n- **Record Locking:** Prevents **lost updates** when two users edit the same record simultaneously by locking the record until the first user commits/unlocks. **Drawback:** Can cause **deadlock** (User A holds R1 waiting for R2; User B holds R2 waiting for R1) — resolved by timeouts/rollback.\n- **Redundancy (DB backup context):** Mirroring/duplicating data across servers/drives for **fault tolerance / disaster recovery** (distinct from bad *unnormalised* redundancy!)."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_june_2018_q03",
+        "title": "H446/01 (June 2018) Q3",
+        "marks": 15,
+        "question_excerpt": "3 An airport holds details of flights in a database using the table Flight. An extract of the table is shown below. FlightID FlightNumber DestinationCode DestinationName DepartureDate DepartureTime 1355 OC0089 JFK John F. Kennedy 03/07/18 09:50 1453 CS1573 LHR Heathrow 03/07/18 10:30 1921 OC7750 JFK John F. Kennedy 04/07/18 08:30 1331 AM0045 YHZ Halifax 04/0",
+        "ms_excerpt": "Question\nAnswer\nMark\nGuidance\na\n- Gets/selects/outputs the flight numbers from the\n‘Flight’ table\n- Of flights with the destination JFK\n- It returns OC0089 and OC7750\n(1 Mark per -, Max 2)\n(AO2.2)\nb\n- SELECT * changed to DELETE\n- Halifax changed to Heathrow\nDestinationName='Heathrow' /\nDestinationCode='LHR'\n- Added AND DepartureDate=4/7/18\n(1 Mark per -, Max 3)\n(AO3.2\nDELETE FROM Flight WHERE\nDestinationName='Heathrow' AND\nDepartureDate=4/7/18\nAccept quotation marks or #s around the date.\nDo not give first mark if asterisk is kept (i.e. DELETE *)\nThe Departure Date condition could be placed before\nthe Destination Name.\nc\ni\nIt is not unique/ t"
+      },
+      {
+        "id": "ocr_h446_01_june_2019_q07",
+        "title": "H446/01 (June 2019) Q7",
+        "marks": 13,
+        "question_excerpt": "7 RestaurantReview is a website that allows users to leave reviews and ratings for different restaurants. The website uses a database with the following structure. User Review Restaurant The database management system ensures referential integrity is maintained. (a) Explain what is meant by referential integrity, giving an example which refers to the databas",
+        "ms_excerpt": "a\n−\nEnsuring that changes are consistent\nAO1.1\n(2)\nAO2.1\n(1)\nacross a database\n−\nif a record is removed all references to\nit are removed\n−\nA foreign key value must have a\ncorresponding Primary key value in\nanother table.\n−\nIn this case, a user being removed will\nresult in their reviews being removed/ a\nrestaurant being removed will result in\nits reviews being removed.\n(1 mark per -, max 2 marks for explanation)\nb i\n−\nA device which provides a central point\nof control/access\nAO1.1\nii\n−\nClient side processing can be modified\nAO2.1\n(1)\nAO2.2\n(1)\n−\nAnd can sometimes be disabled on the\nbrowser\n−\nTo prevent malicious code (such as an\nSQL injection/"
+      },
+      {
+        "id": "ocr_h446_01_jun_2025_q08",
+        "title": "H446/01 (June 2025) Q8",
+        "marks": 12,
+        "question_excerpt": "8 Orla is developing a program that will allow candidates to complete quizzes for a range of subjects. Each quiz has three questions and each one is multiple choice with three possible answers. (a) Orla is considering using a flat file database to store data about candidates, and the subjects and quizzes they sit. Explain the limitations of using flat file d",
+        "ms_excerpt": "(a)\n1 mark each to max 4.\n● Lots of repeated / redundant data\n● Can lead to data being inconsistent\n● Increases the size of the database\n● Data access speed is slow\n● Searches are slow/hard\n● They are difficult to manage/maintain\n● It is difficult to add additional functionality\n● Difficult to apply ACID principles\nDNA ‘information’ for ‘data’ –\npenalise once and then FT.\n(b)\n1 mark for each correct relationship:\n● One to many TblCandidate to TblResponse\n● One to Many TblQuiz to TblResponse\n● One to Many TblSubject to TblQuiz\nTBLCandidate\nTBLSubject\nTBLResponse\nTBLQuiz\nMAX 2 if any extra relationships\nadded.\nDNA: words should not be used to\nd"
+      },
+      {
+        "id": "ocr_h446_01_jun_2024_q07",
+        "title": "H446/01 (June 2024) Q7*",
+        "marks": 9,
+        "question_excerpt": "7* Rosa has recently opened a new leisure centre. Currently she has 150 members, however, she is estimating that this will increase to around 10 000 members. Rosa will store members’ details in a database. She will also store gym class bookings and appointments with fitness instructors. Rosa is considering using either a flat file database or a relational da",
+        "ms_excerpt": "Mark Band 3–High Level (7-9 marks)\nThe candidate demonstrates a thorough knowledge\nand understanding of databases. The material is\ngenerally accurate and detailed.\nThe candidate is able to apply their knowledge and\nunderstanding directly and consistently to the\ncontext provided. Evidence/examples will be\nexplicitly relevant to the explanation.\nThere is a well-developed line of reasoning which is\nclear and logically structured. The information\npresented is relevant and substantiated.\nA mark band 3 answer will cover benefits and\ndisadvantages of both flat file and relational databases.\nThe expansions will relate to Rosa’s needs and will go\non t"
+      }
+    ]
+  },
+  {
+    "id": "cs_1_3_3",
+    "spec_code": "1.3.3",
+    "title": "1.3.3 Networks, TCP/IP, Protocols & Security",
+    "track": "comp_01",
+    "module": "1.3 Exchanging Data",
+    "chapters": [
+      21,
+      22,
+      23,
+      27
+    ],
+    "a_level_only_points": [
+      "(b) TCP/IP stack & packet/circuit switching details"
+    ],
+    "spec_checklist": [
+      "(a) Characteristics of networks and importance of protocols and standards.",
+      "(b) Internet structure: TCP/IP stack, DNS, protocol layering, LANs/WANs, packet & circuit switching.",
+      "(c) Network security and threats, firewalls, proxies and encryption.",
+      "(d) Network hardware. (e) Client-server and peer-to-peer."
+    ],
+    "sections": [
+      {
+        "heading": "TCP/IP 4-Layer Stack, DNS & Packet vs Circuit Switching",
+        "markdown": "| Layer | Key Role | Example Protocols |\n|---|---|---|\n| **Application** | Generates/interprets data for user apps | `HTTP`, `HTTPS`, `SMTP`, `POP3`, `IMAP`, `FTP`, `DNS` |\n| **Transport** | **Splits data into packets**, adds sequence numbers, error checking, reassembly, port numbers | `TCP` (reliable, connection-oriented), `UDP` (fast, no handshake) |\n| **Internet / Network** | **Logical addressing (IP)** and **routing packets** across networks | `IP` (IPv4 / IPv6) |\n| **Link / Network Access** | **Physical transmission** over cable/Wi-Fi, **MAC addresses** | Ethernet, Wi-Fi |\n\n- **Why Protocol Layering?** Each layer is **self-contained/independent** — one layer can be **updated or replaced without affecting others**; simplifies design & troubleshooting; ensures **interoperability** between manufacturers.\n- **DNS (Domain Name System):** Translates human-readable **domain names** (e.g. `ocr.org.uk`) into **IP addresses** via hierarchical DNS servers (cached locally for speed).\n- **Packet Switching:** Data split into **packets** (header: src/dest IP, seq no., checksum; payload; trailer). Packets **travel independently via different routes**, reassembled in order at destination. *Pros:* **resilient** (routes around faults), efficient bandwidth sharing, hard to intercept full message. *Cons:* latency jitter, packet header overhead, reassembly needed.\n- **Circuit Switching:** **Dedicated physical/logical path** reserved for entire session before data flows. *Pros:* constant bandwidth, ordered delivery, low jitter. *Cons:* **wastes bandwidth when idle**, single point of failure, setup delay."
+      },
+      {
+        "heading": "Hardware, Security & Client-Server vs Peer-to-Peer",
+        "markdown": "- **Network Hardware:**\n  - **Router:** Connects **different networks** (e.g. LAN to WAN/Internet); forwards packets using **IP addresses & routing tables**.\n  - **Switch:** Connects devices **inside a LAN**; forwards frames intelligently using **MAC addresses** (reduces collisions).\n  - **Gateway:** Connects **dissimilar networks using different protocols** (protocol translation).\n  - **NIC:** Hardware interface giving device unique **MAC address**. **WAP:** Wireless Access Point.\n- **Firewall:** Monitors/filters **incoming & outgoing network traffic** against rules (IP, port, packet inspection); blocks unauthorised access.\n- **Proxy Server:** **Intermediary** between client and internet: **hides client IP (anonymity)**, **caches frequent pages** (faster/saves bandwidth), filters blocked sites, logs traffic.\n- **Client-Server:** Central **server(s)** provide services/files/security/backups to clients. *Pros:* centralised security/backup, reliable. *Cons:* **single point of failure**, costly server/admin.\n- **Peer-to-Peer (P2P):** All computers are **equal peers** sharing files directly with no central server. *Pros:* cheap, resilient, easy setup. *Cons:* **decentralised security/backups**, slower if peer offline."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_jun_2022_q06",
+        "title": "H446/01 (June 2022) Q6",
+        "marks": 14,
+        "question_excerpt": "6 Anika’s computer runs a multi-tasking operating system. She has access to a printer and a broadband internet connection through a wireless connection. The operating system uses scheduling algorithms such as first come first served and round-robin. (a) (i) Explain why the computer’s operating system uses a first come first served algorithm when sending docu",
+        "ms_excerpt": "Q\n(a)\n(i)\n● For printer queue\n● All documents/users have equal priority\n● Whichever document is received first is printed first\n● First in First Out / Last in Last Out\n(ii)\n● To enable multitasking to take place\n● To switch between active processes and those\nrunning in the background\n● To limit each process to a certain amount of\ntime//allow processes an equal share of processor\ntime….\n● …to ensure the OS cycles through all processes //\nthe process then goes to the back of the end of the\nqueue\n● …so that users can receive an immediate response\n● …to handle an interrupt immediately\nBP4, 5 & 6 are dependent on BP3 only\n(iii)\n● Shortest job firs"
+      },
+      {
+        "id": "ocr_h046_01_jun_2023_q06",
+        "title": "H046/01 (June 2023) Q6",
+        "marks": 13,
+        "question_excerpt": "6 Zac has an accountancy business. He is moving into an office that has enough space for up to five members of staff. Zac would like to install a Local Area Network (LAN) to allow his staff to work together. (a) (i) A LAN uses packet switching. Describe one difference between packet switching and circuit switching. ...........................................",
+        "ms_excerpt": "(a)\n(i)\n•\nIn circuit switching dedicated hardware\nresources are used for each connection\n•\nIn packet switching hardware is used for multiple\ndifferent connections.\n•\nIn circuit switching the data is sent along one\nroute/stream.\n•\nIn packet switching packets of data may be sent\nalong multiple different routes/packets may not\nbe in order\nAO1.2\n(2)\nMarks answers in pairs\n•\nCircuit switching is less secure if data is\nintercepted\n•\nPacket switching, data is more secure if\nintercepted/not all packets will be intercepted\n(a)\n(ii)\n•\nComputer networks would involve multiple\nconnections happening concurrently\n•\nIn packet switching hardware is not tied "
+      },
+      {
+        "id": "ocr_h046_01_june_2016_q02",
+        "title": "H046/01 (June 2016) Q2",
+        "marks": 9,
+        "question_excerpt": "2 Elegant Bags is a company that makes designer handbags. It has decided it wants to sell its products online. Elegant Bags puts its website on its servers which are given a public IP address. It also purchases the domain name elegantbagsonline.co.uk. (a) Explain the automated process that takes place that allows customers to access the site when they enter ",
+        "ms_excerpt": "2 a\n (Customers enter) domain name and this is sent to\nDNS servers.\n DNS servers map this domain to an IP address\n If the DNS server can’t resolve, it passes the\nrequest (recursively) to another DNS server.\n DNS Server sends the IP address to browser…\n … so it can retrieve the website from server on\nwhich it is hosted.\n(1 per -, Max 3)\nAO1.2\n(3)\nb\n Page will include JavaScript (which allows page\ncontent to be dynamic) (AO2.2)\n(1 per -, Max 1)\nPlus\n When a material is selected (JavaScript) code can\nbe executed…(AO3.1)\n …the appropriate picture is shown…(AO3.1)\n …and hides the original picture. (AO3.1)\n(1 per -, Max 3)\nAO2.2\n(1)\nAO3.1\n"
+      },
+      {
+        "id": "ocr_h046_01_june_2017_q07",
+        "title": "H046/01 (June 2017) Q7",
+        "marks": 7,
+        "question_excerpt": "7 A company releases an Internet connected fridge. Users can email messages to the fridge and it puts them on its display. (a) The fridge uses the TCP/IP stack. Explain what is meant by the term ‘TCP/IP stack’. .............................................................................................................................................. [3] (b",
+        "ms_excerpt": "7 a\n- Stands for “Transmission Control Protocol /\nInternet Protocol”… (1)\n- Protocol(s)/set of rules… (1)\n- …for communicating across a network / the\ninternet. (1)\n- Each protocol belongs to a different layer. (1)\n- The layers are: Application, Transport, Internet,\nLink (1)\n- (Starting at the Application layer) data is further\nencapsulated as it as it is passed to the next\nlayer. (1)\nAO1.1\nA01.2\nAccept layers in any order.\nAccept Data Link instead of Link.\nIgnore any mention of Physical layer.\nDo not accept Network for Internet layer.\nMP3 is dependent on either MP1 or MP2 being awarded.\nb\n- Fewer characters can be represented (1)\n- Characters"
+      }
+    ]
+  },
+  {
+    "id": "cs_1_3_4",
+    "spec_code": "1.3.4",
+    "title": "1.3.4 Web Technologies (HTML/CSS/JS, Search Indexing & PageRank)",
+    "track": "comp_01",
+    "module": "1.3 Exchanging Data",
+    "chapters": [
+      24,
+      25,
+      26
+    ],
+    "a_level_only_points": [
+      "(b) Search engine indexing",
+      "(c) PageRank algorithm"
+    ],
+    "spec_checklist": [
+      "(a) HTML, CSS and JavaScript.",
+      "(b) Search engine indexing.",
+      "(c) PageRank algorithm.",
+      "(d) Server and client side processing."
+    ],
+    "sections": [
+      {
+        "heading": "HTML, CSS, JavaScript & Client vs Server-Side Processing",
+        "markdown": "- **HTML:** Defines **structure & content** of a webpage using tags (`<div>`, `<h1>`, `<p>`, `<a href=\"\">`, `<form>`, `<input>`, `<img>`, `<ol>/<ul>/<li>`).\n- **CSS:** Defines **presentation/styling** (colours, fonts, layout, borders). Linked externally (`<link rel=\"stylesheet\">`) to **separate content from style**, apply consistent themes across pages, and update quickly.\n- **JavaScript:** Adds **client-side interactivity** (DOM updates via `document.getElementById()`, form validation, event handling, animations).\n- **Client-side processing:** Runs in the user's **browser** (JS, CSS). *Pros:* **instant response**, **reduces server load & bandwidth**. *Cons:* **insecure for validation/secrets** (user can bypass/view code), depends on browser/device capability.\n- **Server-side processing:** Runs on the **web server** (PHP, Python, Node, SQL). *Pros:* **secure** (hides source code/DB credentials), accesses **central databases**, consistent across devices. *Cons:* extra **server load** & network round-trip latency."
+      },
+      {
+        "heading": "Search Engine Indexing & PageRank Algorithm",
+        "markdown": "- **Web Crawler (Spider):** Automated bot traversing hyperlinks across the web to **discover, fetch & revisit web pages**.\n- **Search Engine Indexing:** Strips stop words (*the, and, is*), records **keywords, positions & metadata** into an **inverted index** (word → list of URLs containing it) so queries run in milliseconds instead of crawling live.\n- **PageRank Algorithm:** Ranks webpage importance by analysing **inbound hyperlinks** (votes of quality):\n  - $$PR(A) = (1 - d) + d \\left(\\frac{PR(T_1)}{C(T_1)} + \\dots + \\frac{PR(T_n)}{C(T_n)}\\right)$$\n  - **$d$ (damping factor, ~0.85):** Probability a random surfer continues clicking links rather than jumping to a random page.\n  - **$C(T_i)$:** Number of **outbound links** from linking page $T_i$ (linking to fewer pages passes **more rank** per link).\n  - **Higher-ranked pages** pass **more PageRank** when they link to you!"
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_jun_2024_q06",
+        "title": "H446/01 (June 2024) Q6*",
+        "marks": 22,
+        "question_excerpt": "6* A company wants more customers to be able to find their website on the internet. (a) Discuss why search engine indexing and page ranking will be important in achieving this. You should include the following in your answer: • what search engine indexing means and what information is collected • what PageRank means and possible factors that can affect a Pag",
+        "ms_excerpt": "(a)\nMark Band 3–High Level (9-12 marks)\nThe candidate demonstrates a thorough knowledge and\nunderstanding of search indexing and page rank. The material\nis generally accurate and detailed.\nThe candidate is able to apply their knowledge and\nunderstanding directly and consistently to the context\nprovided. Evidence/examples will be explicitly relevant to\nthe explanation.\nThe candidate is able to assess the extent to which page rank\nand search engine optimization is important to online visibility.\nThere is a well-developed line of reasoning which is clear\nand logically structured. The information presented is\nrelevant and substantiated.\nA mark ba"
+      },
+      {
+        "id": "ocr_h046_01_sam_q07",
+        "title": "H046/01 (Sample Assessment Materials) Q7",
+        "marks": 14,
+        "question_excerpt": "7 Laser Tag is a game where teams of players move round an arena shooting each other with infrared guns. Players wear sensors that keep track of how many times they have been hit by the laser. This is known as being ‘tagged’. Below is an extract from a Laser Tag company’s website: Reasons to Choose Us Come play Laser Tag with us for: •State of the art equipm",
+        "ms_excerpt": "(a)\n\nAppropriate tags to make Reasons to Choose\nUs subheading (e.g. h1, h2, h3). Accept b or\nstrong if accompanied by attribute to make\nincrease font size (1).\n\nLaser Tag italicised (e.g. i or em) (1).\n\nul used for bulleted list (1).\n\nli to mark out elements of list (1).\nAO3.2\n(4)\nUp to 4 marks - 1 mark for each correct step in process.\nExample:\n<h2>Reasons to Choose Us</h2>\nCome play <em>Laser Tag</em> with us for:\n<ul>\n<li>State of the art equipment</li>\n<li>Friendly staff</li>\n<li>Match recordings available to\npurchase</li>\n<li>Buy two games get one free</li>\n</ul>\nAccept answers where same effect is achieved using style\nattribute.\n(b)"
+      },
+      {
+        "id": "ocr_h446_01_june_2019_q11",
+        "title": "H446/01 (June 2019) Q11",
+        "marks": 13,
+        "question_excerpt": "11 A web development company makes its money building websites for other companies. (a)* The web development company is looking to recruit a programmer to build websites. Discuss the technologies the programmer would need to know and use and the importance of each one. . [9] (b) Part of a website’s code is shown below. <head> <title>Orville's Oranges</title>",
+        "ms_excerpt": "11 a\nMark Band 3–High Level (7-9 marks)\nThe candidate demonstrates a\nthorough knowledge and\nunderstanding of the technologies\nrequired for web development. The\nmaterial is generally accurate and\ndetailed.\nThe candidate is able to apply their\nknowledge and understanding directly\nand consistently to the context\nprovided. Evidence/examples will be\nexplicitly relevant to the explanation.\nThe candidate provides a thorough\ndiscussion which is well balanced.\nEvaluative comments are consistently\nrelevant and well-considered.\nThere is a well-developed line of\nreasoning which is clear and logically\nstructured. The information presented\nis relevant and "
+      },
+      {
+        "id": "ocr_h046_01_november_2020_q04",
+        "title": "H046/01 (November 2020) Q4",
+        "marks": 13,
+        "question_excerpt": "4 Shreya is a web developer who creates webpages for a variety of different companies. (a) Photographs on a webpage are usually compressed. (i) State which method of compression is most likely to be used for this purpose. ...................................................................................................................................... [1]",
+        "ms_excerpt": "Question\nAnswer\nMark\nGuidance\n(a)\n(i)\nLossy\nAO2.1\n(1)\n(a)\n(ii)\n1 mark per bullet up to a maximum of 2 marks, e.g.:\n•\nReduces the size of the image file\n•\nUses lower bandwidth in transmission\n•\nTakes up less storage (on the HTTP server)\nAO2.1\n(2)\nb\n1 mark per bullet up to a maximum of 4 marks\n•\nDNS is used to resolve IP corresponding to URL\n•\nRequest sent to DNS resolver.\n•\nResolver checks its cache and if it doesn’t hold\nthe URL, it passes it in to the TLD Name server\nwhich checks its cache and returns the answer\nor passes on to the..\n•\nAuthoritative Name Server.\n•\nThe IP address is returned back up to the\nrequesting client.\n•\nOr an error if "
+      }
+    ]
+  },
+  {
+    "id": "cs_1_4_1",
+    "spec_code": "1.4.1",
+    "title": "1.4.1 Data Types, Binary, Hex, Floating Point & Bitwise Masks",
+    "track": "comp_01",
+    "module": "1.4 Data Types, Structures & Boolean",
+    "chapters": [
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "a_level_only_points": [
+      "(g) Floating-point normalisation",
+      "(h) Floating-point addition/subtraction"
+    ],
+    "spec_checklist": [
+      "(a) Primitive data types: integer, real/floating point, character, string, Boolean.",
+      "(b) Positive integers in binary. (c) Sign & magnitude and two's complement.",
+      "(d) Binary addition and subtraction. (e) Hexadecimal. (f) Binary/hex/denary conversion.",
+      "(g) Representation and normalisation of floating-point binary numbers.",
+      "(h) Floating-point arithmetic (positive/negative addition & subtraction).",
+      "(i) Bitwise manipulation and masks: shifts, AND, OR, XOR.",
+      "(j) Character sets (ASCII and Unicode)."
+    ],
+    "sections": [
+      {
+        "heading": "Two's Complement, Sign & Magnitude, Binary Arithmetic & Character Sets",
+        "markdown": "- **Sign & Magnitude (8-bit):** MSB is sign (`0`=+, `1`=-), remaining 7 bits = magnitude. Range: $-127$ to $+127$. **Two representations of zero** (`00000000` & `10000000`); harder hardware arithmetic.\n- **Two's Complement (8-bit):** MSB has **negative place value** ($-128, 64, 32, 16, 8, 4, 2, 1$). Range: **$-128$ to $+127$**. **Single zero**, subtraction = add negative (**flip all bits + add 1**).\n- **Overflow:** Occurs when result exceeds representable bit range (e.g. adding two positives gives a negative sign bit, or two negatives give a positive sign bit).\n- **Hexadecimal:** Base 16 (`0–9, A–F`), **4 bits = 1 hex digit**. Used as compact, human-readable shorthand for binary (MAC addresses, colours `#1D4ED8`, memory dumps).\n- **ASCII:** **7-bit** (128 chars; extended ASCII 8-bit = 256 chars) — English letters, digits, punctuation, control chars.\n- **Unicode (e.g. UTF-8 / UTF-16 / UTF-32):** Variable/16–32 bits representing **all world scripts, symbols & emojis** (millions of code points). **First 128 chars match ASCII** (backwards compatible). *Drawback:* **larger file/memory size** per character."
+      },
+      {
+        "heading": "Normalised Floating-Point Binary (OCR Classic Marks!)",
+        "markdown": "A two's complement floating-point number uses a **mantissa $M$** (with implied binary point after MSB: $-1.b_1b_2\\dots$) and a **two's complement exponent $E$**:\n$$\\text{Value} = M \\times 2^E$$\n- **Normalised Rule (ALWAYS check first two bits of mantissa!):**\n  - **Positive normalised:** starts with **`01...`** (i.e. $0.5 \\le M < 1$)\n  - **Negative normalised:** starts with **`10...`** (i.e. $-1 \\le M < -0.5$)\n- **Why normalise?** Gives **maximum precision** for the given number of bits and a **unique representation** of each value.\n- **Range vs Precision trade-off:**\n  - More **exponent bits** ⇒ **wider range** (larger/smaller numbers).\n  - More **mantissa bits** ⇒ **higher precision** (more significant figures).\n- **Floating-Point Addition/Subtraction:**\n  1. Convert both to **same exponent** by shifting the **smaller exponent's mantissa right** (pad with sign bit!).\n  2. Add/subtract mantissas (using two's complement if subtracting).\n  3. **Re-normalise** result (`01` or `10`) and adjust exponent accordingly!\n- **Rounding error / Overflow / Underflow:** Some decimals (like `0.1`) recur infinitely in binary ⇒ small rounding error. Exponent too large = **overflow**; exponent too small (closer to 0 than representable) = **underflow**."
+      },
+      {
+        "heading": "Bitwise Shifts & Masks (`AND`, `OR`, `XOR`)",
+        "markdown": "- **Logical shift left by $k$:** multiplies unsigned integer by **$2^k$** (fills right with `0`).\n- **Logical shift right by $k$:** integer-divides unsigned integer by **$2^k$** (fills left with `0`).\n- **Arithmetic shift right:** **preserves sign bit (MSB)** for two's complement negative numbers (divides by $2^k$ rounding down).\n- **Masks:**\n  - **`AND` mask:** **Clears/resets** bits where mask is `0` (`x AND 0 = 0`), **keeps** bits where mask is `1` (used to **check/extract** a bit).\n  - **`OR` mask:** **Sets** bits to `1` where mask is `1` (`x OR 1 = 1`), keeps others.\n  - **`XOR` mask:** **Toggles/flips** bits where mask is `1` (`x XOR 1 = ¬x`), keeps others (`x XOR 0 = x`)."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_oct_2021_q02",
+        "title": "H446/01 (Autumn 2021) Q2",
+        "marks": 14,
+        "question_excerpt": "2 (a) (i) Convert the denary number 231 to an unsigned 8-bit binary number. ...................................................................................................................................... [1] (ii) Convert the hexadecimal number 6F to an unsigned 8-bit binary number. ......................................................................",
+        "ms_excerpt": "Question\nAnswer\nMark\nGuidance\n(a)\ni\nAO1.2\nii\nAO1.2\n(b)\ni\n•\nMove decimal place 1 place right = 0.1101 to\nnormalise\n•\nPad with 0s, mantissa is 011010\n•\nExponent is 4 / Subtract 1 from exponent…\n•\nNew exponent is 3 = 0011\nAO1.2\nii\n•\nmove dp 3 places right\n•\n0110.1\n•\n6.5\nAO1.2\nAccept conversion of un-normalised number (will result\nin same output)\nAccept method of using 0.1101 x 2^3\nFT required from part (i) if this is done incorrectly.\n(c)\n•\nCalculating\nexponent\nof\nfor\nfirst\nnumber/Calculating exponent of 4 for second\nnumber\n•\nMoving binary point correct number of places in\nboth mantissa to give 0110000.0 and 01010.0\n•\nAddition of 0110000.0 and 0"
+      },
+      {
+        "id": "ocr_h046_01_jun_2024_q06",
+        "title": "H046/01 (June 2024) Q6",
+        "marks": 9,
+        "question_excerpt": "6 (a) Using the binary value 1001 1101, convert this into: (i) A positive denary number. ..................................................................................................................................................... [1] (ii) A negative denary number using two’s complement. ...............................................................",
+        "ms_excerpt": "Quest o\ns e\na\nGu da ce\n(a)\n(i)\nAO2.2\n(1)\nCAO\n(a)\n(ii)\n-99\nAO2.2\n(1)\nCAO\n(a)\n(iii)\n9D\nAO2.2\n(1)\nCAO\n(b)\nMark Band 3 - High Level\n(7-9 marks)\nThe candidate demonstrates a thorough knowledge and\nunderstanding of why data is stored in binary with points covering a\nrange of examples of data types. All detail is generally accurate and\nrelevant.\nThe candidate is able to apply their knowledge and understanding\ndirectly and consistently to the context provided. Evidence/examples\nwill be explicitly relevant to the explanation.\nThe candidate will come to a clear conclusion that must be justified\nby their comments.\nThere is a well-developed line of reaso"
+      },
+      {
+        "id": "ocr_h446_01_jun_2025_q03",
+        "title": "H446/01 (June 2025) Q3",
+        "marks": 8,
+        "question_excerpt": "3 (a) (i) Convert the denary number 189 into an 8-bit binary number. ..................................................................................................................................................... [1] (ii) Convert the denary number 189 into a hexadecimal value. ............................................................................",
+        "ms_excerpt": "(a)\n(i)\n(a)\n(ii)\nBD\n(a)\n(iii) 228\n(b)\n1 mark for each to max 2\n● Divides…\n● …by 8 / 23\nAllow: multiplies by 2-3 or ⅛ or 0.125 (1)\n(c)\n1 mark for each to max 6\n● Both exponents converted\n0011 = 3\n0010 = 2\n● Both mantissas shifted\n0110.10\n010.010\n● Align mantissas:\n0110.10\n010.010\n● Binary subtraction:\n0110.100\n0010.010\n0100.010\n● Correct mantissa 010001\n● Correct exponent 0011\nCorrect answer with valid binary working for\ncalculation = full marks.\nWhere denary working is clearly used to calculate\nthe answer, do not allow MP4\nExample of 2’s complement addition\nConvert 2nd mantissa to 2’s comp e.g.:\n010.010 >> 101.11\n0110.10 +\n1101.11\n1 0100.01\nQ"
+      },
+      {
+        "id": "ocr_h446_01_jun_2022_q03",
+        "title": "H446/01 (June 2022) Q3",
+        "marks": 4,
+        "question_excerpt": "3 (a) (i) Convert the hexadecimal value B7E to a binary number. ...................................................................................................................................... [1] (ii) 110010101 is a binary number that is represented using sign and magnitude. Convert this binary number to a denary number. ..............................",
+        "ms_excerpt": "Q\n(a)\n(i)\n● 1011 0111 1110\nCAO\n(ii)\n● -149\nCAO\n(iii)\n● One mark for correct left hand nibble (CAO)\n● One mark for correct right hand nibble (CAO)\n● One mark for working clearly shown\nWorking could include showing “borrowing” values from\nother columns or making the second number negative\nand adding.\nAnswer must be 8 bits to achieve full marks (stated in\nquestion).\nNo marks if only working is denary\n(b)\n● Exponent is -2\n● Move decimal place 2 places left\n● Fill with 1s giving 1.1101\n● Denary answer is -0.1875 //\n−3\nAccept alternative method of -0.75 x 2-2 for BP2 and\nBP3. BP2 credited for -0.75, BP3 credited for multiplying\nby 2-2\nCorrect answe"
+      }
+    ]
+  },
+  {
+    "id": "cs_1_4_2",
+    "spec_code": "1.4.2",
+    "title": "1.4.2 Data Structures (Arrays, Lists, Stacks, Queues, Trees, Graphs, Hash Tables)",
+    "track": "comp_01",
+    "module": "1.4 Data Types, Structures & Boolean",
+    "chapters": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+    ],
+    "a_level_only_points": [
+      "Stacks, queues, linked lists, trees, BSTs, graphs & hash tables"
+    ],
+    "spec_checklist": [
+      "(a) Arrays (up to 3D), records, lists, tuples.",
+      "(b) Linked-list, graph (directed/undirected), stack, queue, tree, binary search tree, hash table.",
+      "(c) Create, traverse, add data to and remove data from each structure (procedural or OOP)."
+    ],
+    "sections": [
+      {
+        "heading": "Core Structures, Static vs Dynamic & Operations",
+        "markdown": "| Structure | Key Principle | Core Operations | Classic OCR Use |\n|---|---|---|---|\n| **Array (1D/2D/3D)** | **Static**, fixed size, **homogeneous** (same type), contiguous memory | $O(1)$ index access `arr[i][j]` | Grids, matrices, game boards |\n| **Record** | Fixed fields of **mixed data types** | `student.name` | Database rows, structured entities |\n| **Tuple** | **Ordered, immutable** (cannot be modified), mixed types | Read by index | Coordinates, returning multiple values |\n| **List** | **Dynamic**, ordered, allows mixed types/resizing | Append, insert, remove | General collections |\n| **Linked List** | Nodes holding `(data, next_pointer)` + `head` (and `free` pointer if array-backed) | Insert/delete by **rewiring pointers** | Dynamic queues/stacks, undo chains |\n| **Stack (LIFO)** | **Last In, First Out**; single `top` pointer | `push`, `pop`, `peek`, `isEmpty`, `isFull` | **Call stack (recursion)**, undo/redo, DFS, backtracking |\n| **Queue (FIFO)** | **First In, First Out**; `front`/`head` & `rear`/`tail` pointers | `enqueue`, `dequeue` (**circular queue** reuses freed slots with `MOD`) | Print spooler, BFS, OS scheduling, keyboard buffer |\n| **Hash Table** | Key → **hash function → index** for **$O(1)$ avg lookup** | Insert, search, delete + **collision handling** (linear probing / chaining / rehashing) | Dictionaries, password lookup, caching |\n| **Graph** | **Nodes (vertices)** joined by **edges** (directed/undirected, weighted/unweighted) | **Adjacency matrix** ($O(1)$ edge lookup, $O(V^2)$ space) vs **Adjacency list** (memory-efficient for sparse graphs) | Sat-nav maps, social networks, Dijkstra/A* |\n| **Binary Search Tree (BST)** | Ordered tree: **left subtree < node < right subtree** | Insert, search **$O(\\log n)$ balanced** (**$O(n)$ unbalanced!**), delete, traverse | Sorted dictionaries, indexing |\n\n> **Examiner Trap (Linear vs Circular Queue):** A linear queue wastes freed front slots after dequeues and hits \"false full\". A **circular queue** wraps `rear = (rear + 1) MOD maxSize` so empty slots are reused!"
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_june_2019_q05",
+        "title": "H446/01 (June 2019) Q5",
+        "marks": 23,
+        "question_excerpt": "5 A programmer is writing software for a firewall. She is writing code so that it keeps a track of websites that users are permitted to visit. The software stores the websites’ addresses along with details about who can view them and when. The following data is also stored about each website: • Access level needed (1-4) • If it is available all the time (tru",
+        "ms_excerpt": "(1 per -, max 3)\na\ntuple / record / list\nAO2.1\nDon't accept array\nb\nAO2.1\ncao\nc\n−\nRemoves/ignores characters up to and\nincluding first dot\n−\nRemoves/ignores characters including\nand after second dot\n−\nConverts characters in variable to\nuppercase\n−\nTotals the ASCII values of the relevant\ncharacters.\nUp to 1 mark for…\n−\nSensible variable names.\n−\nSensible indentation\n−\nUseful comments.\nNB Don’t penalise twice. If candidate hasn’t\nremoved/discounted the right characters they\nmay lose mark points 1 and/or 2. They can\nstill access mark points 3 and 4\n(1 per -, max 5 )\nAO3.2 function hash(siteName)\n//remove up to and including first dot.\nfirstDot=l"
+      },
+      {
+        "id": "ocr_h446_01_june_2017_q02",
+        "title": "H446/01 (June 2017) Q2",
+        "marks": 11,
+        "question_excerpt": "2 A coach company offers tours of the UK. (a) A linked list stores the names of cities on a coach tour in the order they are visited. London Oxford Birmingham Manchesternull (i) Describe what is meant by the term ‘linked list’. ....................................................................................................................................",
+        "ms_excerpt": "(\n)\n2 a\ni\nA dynamic/data structure (1)\nEach node/item consists of data and pointer (1)\nPointer gives location of next node. (1)\n(AO1.2)\nAccept ‘element’ instead of ‘node/item’\nii\nDescription can be written:\n- Oxford pointer changed to bypass Birmingham and\npoint to Manchester. (1)\n- A node is created holding the data York/York is\nplaced is next free space/node/item (1)\n- Manchester remains in original position and pointer\nchanged to point to the York node. (1)\n- The York node points to null (or terminator). (1)\nOR via diagram eg.:\n(AO2.1)\nOn diagram don’t penalise if the pointer from Birmingham is left intact. It\nshould be clear in both diagr"
+      },
+      {
+        "id": "ocr_h446_01_jun_2023_q02",
+        "title": "H446/01 (June 2023) Q2",
+        "marks": 11,
+        "question_excerpt": "2 Sundip writes an algorithm to carry out addition and subtraction. The algorithm will use an initially empty stack with the identifier numbers and will take input from the user. The action the algorithm takes depends on the value input by the user. These actions are listed in Fig. 2. Value input Action to take A • Pop two values from the numbers stack • Add",
+        "ms_excerpt": "Q\n(a)\n●\nvalue == \"E\"\n●\nvalue == \"S\"\n●\n(numone+numtwo)\n●\nvalue\n●\n\"E\"\nAll string values must be in quotes. Allow single or double\nquotes.\nDon’t allow single = for MP1&2. Penalise once and FT for\nmultiple occurrences.\nCase needs to match that used in the question\nNeeds to have brackets for MP3\ndo\nvalue = input(\"Enter a value\")\nif value == \"E\" then\nnum = numbers.pop()\nprint(num)\nelseif value == \"A\" or value == \"S\" then\nnumone = numbers.pop()\nnumtwo = numbers.pop()\nif value == \"A\" then\nnumbers.push(numone + numtwo)\nelseif value == \"S\" then\nnumbers.push(numtwo - numone)\nendif\nelse\nnumbers.push(value)\nendif\nuntil value == \"E\"\n(b)\n(i)\n•\n8, 7\n•\n•\n15,6"
+      },
+      {
+        "id": "ocr_h446_01_oct_2021_q07",
+        "title": "H446/01 (Autumn 2021) Q7",
+        "marks": 7,
+        "question_excerpt": "7 A business uses an array with the identifier wNames to store workers’ names. A variable with the identifier top is used to store the index of the last element to be added to the array, which is also the element which will next be removed. wNames 0 1 2 3 4 5 6 Kirstie Martyn Louise Alex Anna top 4 (a) (i) State the name of the type of data structure describ",
+        "ms_excerpt": "Question\nAnswer\nMark\nGuidance\n(a)\n(i)\nStack\nAO1.1\nCorrect answer only\n(ii)\n•\nInput name from user\n•\nCheck if stack is full e.g.(top <=5)\n•\nIf not, update top pointer\n•\nCorrectly push name to index referenced by top\nAO3.2\nExample answer\nnew = input(\"enter a name : \")\nif top <=5 then\ntop = top + 1\nwNames[top] = new\nend if\n(b)\n1 mark per name inserted in correct place in diagram\nAO2.1\n(ii)\n•\nCompare with Kirstie – Zoe is larger so go right\n•\nCompare with Martyn - Zoe is larger so go right\n•\nNo right element so stop/not found\nAO2.2\nAllow FT from b(i)\n(iii)\n•\nBinary tree more efficient than linked list\n•\nDo not need to check every value / tree rem"
+      }
+    ]
+  },
+  {
+    "id": "cs_1_4_3",
+    "spec_code": "1.4.3",
+    "title": "1.4.3 Boolean Algebra, Karnaugh Maps, Logic Gates, Adders & Flip-Flops",
+    "track": "comp_01",
+    "module": "1.4 Data Types, Structures & Boolean",
+    "chapters": [
+      40,
+      41,
+      42,
+      43
+    ],
+    "a_level_only_points": [
+      "(b) Karnaugh maps",
+      "(c) Boolean laws",
+      "(e) Adders & D-type flip-flops"
+    ],
+    "spec_checklist": [
+      "(a) Define problems using Boolean logic (OCR notation: ¬, ∧, ∨, ⊻).",
+      "(b) Manipulate Boolean expressions including Karnaugh maps.",
+      "(c) De Morgan's Laws, distribution, association, commutation, double negation.",
+      "(d) Logic gate diagrams and truth tables.",
+      "(e) Logic of D-type flip-flops, half adders and full adders."
+    ],
+    "sections": [
+      {
+        "heading": "OCR Notation, Boolean Algebra Laws & Karnaugh Maps",
+        "markdown": "- **OCR Symbols:** NOT = `$\\neg A$` (or $\\bar{A}$), AND = `$A \\land B$`, OR = `$A \\lor B$`, XOR = `$A \\veebar B$`.\n- **De Morgan's Laws (memorise!):**\n  - **$\\neg(A \\lor B) \\equiv \\neg A \\land \\neg B$**  *(break the line, change the sign)*\n  - **$\\neg(A \\land B) \\equiv \\neg A \\lor \\neg B$**\n- **Key Simplification Rules:**\n  - **Double Negation:** $\\neg\\neg A \\equiv A$\n  - **Commutation:** $A \\land B \\equiv B \\land A$, $A \\lor B \\equiv B \\lor A$\n  - **Association:** $(A \\land B) \\land C \\equiv A \\land (B \\land C)$\n  - **Distribution:** $A \\land (B \\lor C) \\equiv (A \\land B) \\lor (A \\land C)$ and $A \\lor (B \\land C) \\equiv (A \\lor B) \\land (A \\lor C)$\n  - **Absorption / Identity / Annihilation:** $A \\lor (A \\land B) \\equiv A$, $A \\land 1 \\equiv A$, $A \\lor 0 \\equiv A$, $A \\land \\neg A \\equiv 0$, $A \\lor \\neg A \\equiv 1$\n- **Karnaugh Maps (K-maps):**\n  - **MUST use Gray code headers:** `00, 01, 11, 10` (only 1 bit changes between adjacent cells!).\n  - Group **1s** in rectangles of size **1, 2, 4, 8, or 16** (powers of 2 only; **wrap around edges**!).\n  - Make groups **as large as possible** and **fewest groups** covering all `1`s (**overlapping allowed**).\n  - Read off variables that stay **constant** inside each group; `OR` the terms together."
+      },
+      {
+        "heading": "Half Adder, Full Adder & D-Type Flip-Flop",
+        "markdown": "- **Half Adder (adds 2 bits $A, B$):**\n  - **Sum:** $S = A \\veebar B$ (`XOR` gate)\n  - **Carry Out:** $C = A \\land B$ (`AND` gate)\n- **Full Adder (adds 3 bits $A, B, C_{in}$):** Two **half adders** + one **`OR` gate** combining the two carries!\n  - **Sum:** $S = A \\veebar B \\veebar C_{in}$\n  - **Carry Out:** $C_{out} = (A \\land B) \\lor (C_{in} \\land (A \\veebar B))$\n  - *Chaining $n$ full adders builds an $n$-bit ripple-carry binary adder.*\n- **D-Type Flip-Flop (1-bit memory):**\n  - Inputs: **Data (`D`)** and **Clock (`CLK`)**. Outputs: **`Q`** and **`¬Q`**.\n  - On the **rising edge of the clock pulse**, `Q` copies `D` (`Q ← D`) and **holds/latches that value** until the next clock edge.\n  - Used to build **CPU registers, static RAM (SRAM), shift registers, counters** and **synchronise circuits**."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_jun_2025_q05",
+        "title": "H446/01 (June 2025) Q5",
+        "marks": 8,
+        "question_excerpt": "5 This diagram shows the logic circuit for a half adder. A S B C (Out) (a) Complete the truth table for this half adder circuit. A B S C (Out) 0 0 0 1 1 0 1 1 [4] (b) Describe the difference between a half adder circuit and a full adder circuit. ..................................................................................................................",
+        "ms_excerpt": "(a)\n1 mark for each correct row.\nA\nB\nS\nC\n(b)\n1 mark for each to max 2:\n● A half adder can only add 2 single bits // has no\nthird bit\n● Full adder can handle a 3rd bit/carry in\nAllow: ‘has no carry bit’ for MP1\nQuesti\non\nAnswer\nMark\nGuidance\n(c)\n1 mark for each to max 4:\n● New XOR joining output of first XOR and Cin\n● New AND joining output of first XOR and Cin\n● New OR joining both AND gates\n● Sum and Cout connected, all correct and no additional gates\nSolution:\nQuesti\non\nAnswer\nMark\nGuidance\n(d)\n1 mark for each to max 4:\n● Correctly identifying group 1 (red group) and correctly identifying group 2\n(blue group) using wrap around\n● Identifying"
+      },
+      {
+        "id": "ocr_h446_01_oct_2021_q05",
+        "title": "H446/01 (Autumn 2021) Q5",
+        "marks": 4,
+        "question_excerpt": "5 All users of a computer system have a unique username and password. The computer system has implemented two-factor authentication so that users must respond to either an email or text message containing a secret code to be able to access the system. Let: A be a Boolean value for if a user enters a valid username B be a Boolean value for if a user enters a ",
+        "ms_excerpt": "Question\nAnswer\nMark\nGuidance\n(a)\nQ ≡ A ∧ B\n∧\n(C ∨ D)\nAO1.2\nQ ≡ A ∧ B ∧ (C ∨ D)\nAccept alternative symbols for AND / OR\ne.g. Q = A AND B AND (C OR D)\nBrackets must be included for 3rd point\nAllow XOR for bullet point 3\nAny additional symbols max 2 marks\n(b)\ni\n•\nIdentification of De Morgan’s and/or double\nnegation rule\n•\nCorrect final answer to give A v B\nAO2.2\n(c)\ni\nS = A ⊻ B\nC = A ∧ B\nAO2.1\nAccept alternative symbols for AND /XOR\nii\n•\n1 mark for S column\n•\n1 mark for C column\nAO2.1\nA\nB\nS\nC\niii\n•\nLogic circuit adds together 2 binary digits / half\nadder\n•\nS gives sum, C gives carry\n•\nTwo half adders can be joined together…\n•\n…with an OR gate\n•"
+      },
+      {
+        "id": "ocr_h446_01_june_2018_q10",
+        "title": "H446/01 (June 2018) Q10",
+        "marks": 7,
+        "question_excerpt": "10 (a) Draw a logic gate diagram to represent the Boolean expression Q ≡ ¬A0B \b [2] (b) Find the Boolean expression represented in the Karnaugh Map below. Show your working. AB 00 01 11 10 00 1 1 1 1 CD 01 0 0 1 1 11 0 0 0 1 10 0 0 0 1 \b [5] OCR is committed to seeking permission to reproduce all third-party content that it uses in its assessment materials. ",
+        "ms_excerpt": "Question\nAnswer\nMark\nGuidance\na\n- A going into NOT gate.\n- B and NOT A going into OR gate (and Q coming\nout of it)\n(1 Mark per -, Max 2)\n(AO1.2)\nb\n-Groups correctly identified (with no further groups).\n- Answer includes ¬ C∧¬D\n- Answer includes A∧¬B\n- Answer includes A∧¬C\n- All three sections joined with ∨s in any order but with\nno further sections.\nE.g.\n(A∧¬B )∨(A∧¬C )∨(¬ C∧¬D)\nThe brackets aren’t necessary\n(1 Mark per -, Max 5)\n(AO1.2)\nQuestion\nAO1.1\nAO1.2\nAO2.1\nAO2.2\nAO3.1\nAO3.2\nAO3.3\n1ai\n1aii\n1bi\n1bii\n1biii\n1biv\n2ai\n2aii\n2aiii\n2bi\n2bii\n2biii\n3a\n3b\n3ci\n3cii\n3di\n3dii\n3diii\n3e\n4a\n4bi\n4bii\n5a\n5bi\n5bii\n5c\n7a\n7bi\n7bii\n7biii\n7c\n7d\n8a\n8b\n8c\n8d\n9a"
+      },
+      {
+        "id": "ocr_h446_01_jun_2023_q06",
+        "title": "H446/01 (June 2023) Q6",
+        "marks": 3,
+        "question_excerpt": "6 (a) A computer scientist has created the following logic circuit shown in Fig. 6. A B P C Fig. 6 (i) Give the Boolean expression that represents the logic circuit shown in Fig. 6. Do not attempt to simplify the expression. ...................................................................................................................................... ",
+        "ms_excerpt": "(a)\n(i)\n● ¬ (A ˅ B) // NOT (A OR B)\n●\n˅ C // XOR C\nFirst MP requires brackets, NOT A or B is incorrect.\nCan be written in different order (e.g. C XOR NOT (B OR A)\nas long as logically correct.\n_____\nAccept (A + B) ⊕ C\n(a)\n(ii)\n● 1 mark for first two rows (1,0)\n●\n1 mark for next two rows (0,1)\n●\n1 mark for next four rows (0,1,0,1)\n(b)\n●\nCorrect highlighting on K map as shown\n_ _\n●\n¬A ∧ ¬C // A.C // NOT A AND NOT C…\n_\n●\nA ∧ ¬D // A.D // A AND NOT D…\n● …v // + // OR joining the 2 correct expressions\ntogether\nDo not penalise candidates who attempt to simplify even\nfurther (e.g. NOT A AND NOT C = NOT (A OR C) using De\nMorgan's).\nMP1 - correct answ"
+      }
+    ]
+  },
+  {
+    "id": "cs_1_5_1",
+    "spec_code": "1.5.1",
+    "title": "1.5.1 Computing Related Legislation (DPA, CMA, CDPA, RIPA)",
+    "track": "comp_01",
+    "module": "1.5 Legal, Moral, Cultural & Ethical",
+    "chapters": [
+      44
+    ],
+    "a_level_only_points": [],
+    "spec_checklist": [
+      "(a) Data Protection Act 1998 (note UK GDPR/DPA 2018 context too).",
+      "(b) Computer Misuse Act 1990.",
+      "(c) Copyright, Designs and Patents Act 1988.",
+      "(d) Regulation of Investigatory Powers Act 2000."
+    ],
+    "sections": [
+      {
+        "heading": "The Four UK Computing Acts (Exact OCR Mark-Scheme Points)",
+        "markdown": "| Act | Core Purpose | Exact Offences / Principles |\n|---|---|---|\n| **Data Protection Act (DPA 1998 / 2018)** | Protects **personal data** of living individuals (**data subjects**) held by **data controllers** | **8 principles:** (1) Processed **fairly & lawfully**; (2) Only for **specified, lawful purpose**; (3) **Adequate, relevant & not excessive**; (4) **Accurate & up to date**; (5) Kept **no longer than necessary**; (6) Processed per **data subject's rights** (view/correct); (7) **Kept secure**; (8) **Not transferred outside EEA** without adequate protection |\n| **Computer Misuse Act (CMA 1990)** | Criminalises **hacking, malware & unauthorised access** | **3 offences:** (1) **Unauthorised access** to computer material; (2) Unauthorised access with **intent to commit further offences** (fraud/blackmail); (3) **Unauthorised modification** of computer material (viruses, ransomware, deleting files, DDoS) |\n| **Copyright, Designs and Patents Act (CDPA 1988)** | Protects **intellectual property** (software, music, art, books) | Illegal to **copy, distribute, pirate, crack or adapt** protected works without the **copyright holder's permission/licence** |\n| **Regulation of Investigatory Powers Act (RIPA 2000)** | Regulates **surveillance & interception** by government/police/ISPs | Grants authorised bodies power to: **intercept communications**, demand **ISP connection records**, and **force disclosure of encryption keys** (to prevent crime/terrorism) — *criticised for civil-liberty/privacy intrusion* |\n\n> **Exam Tip:** Always **name the exact Act AND specific offence/principle** tied directly to the scenario (e.g. *\"Under Section 3 of the Computer Misuse Act 1990, installing ransomware is unauthorised modification...\"*)."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h046_01_june_2016_q01",
+        "title": "H046/01 (June 2016) Q1",
+        "marks": 16,
+        "question_excerpt": "1 See And Believe is a company that specialises in computer-generated imagery (CGI) for films. Producing CGI requires lots of processing power and so the company has a large number of high- performance computers. (a) Explain why See And Believe would use a distributed operating system. .........................................................................",
+        "ms_excerpt": "1 a\nAny 2 from:\n Allow multiple computers/resources… (AO1.1 )\n …To be treated as one/work on the same problem\n(AO1.1)\n1 from:\n Meaning all the computers can work on producing\nthe same special effect. (AO2.1)\nAO1.1\n(2)\nAO2.1\n(1)\nb\ni\n Gives more cycles per second\n More instructions can be executed per second\n So the program takes less time to run\n(1 per -, Max 2)\nAO1.2\nDo not accept ‘ …data is processed quickly…’ as BP3\nii\n More space for data/instructions in cache memory\n RAM needs to be accessed less frequently\n Accessing cache is quicker than accessing the\nRAM\n(1 per -, Max 2)\nAO1.2\nc\nMark Band 3–High Level (7-9 marks)\nThe candidate"
+      },
+      {
+        "id": "ocr_h446_01_jun_2025_q07",
+        "title": "H446/01 (June 2025) Q7*",
+        "marks": 13,
+        "question_excerpt": "7* (a) OCR Photo is a free website designed to use Artificial Intelligence (AI) to generate unique photographs from a text description given by the user. The AI learns by searching the internet randomly for millions of photographs and then matching these to a textual description of the photograph. The photographs include people, property, landscapes and obje",
+        "ms_excerpt": "(a)\nMark Band 3 – High level (7-9 marks)\nThe candidate demonstrates a thorough knowledge and understanding of the moral\nand legal implications of AI. The material is generally accurate and detailed.\nThe candidate is able to apply their knowledge and understanding directly and\nconsistently to the context provided. Evidence/examples will be explicitly relevant to\nthe explanation.\nThe candidate provides a thorough discussion which is well balanced. Evaluative\ncomments are consistently relevant and well-considered.\nThere is a well-developed line of reasoning which is clear and logically structured.\nThe information presented is relevant and substa"
+      },
+      {
+        "id": "ocr_h446_01_june_2018_q06",
+        "title": "H446/01 (June 2018) Q6*",
+        "marks": 12,
+        "question_excerpt": "6* “Technology is changing too quickly for the law to keep up.” Discuss to what extent you agree with the statement above. In your discussion you should explain which laws regulate the use of technology and how advancements in technology have made the laws difficult to enforce/implement. \b����������������������������������������������������������������������",
+        "ms_excerpt": "Question\nAnswer\nMark\nGuidance\nMark Band 3–High Level (9-12 marks)\nThe candidate demonstrates a thorough knowledge and\nunderstanding of computing related laws and modern\nissues that fall under them. The material is generally\naccurate and detailed.\nThe candidate is able to apply their knowledge and\nunderstanding directly and consistently to the context\nprovided. Evidence/examples will be explicitly relevant\nto the explanation.\nThe candidate is able to assess the extent to which the\nlaw is able to keep up with changes in technology.\nThere is a well-developed line of reasoning which is\nclear and logically structured. The information\npresented is "
+      },
+      {
+        "id": "ocr_h446_01_jun_2023_q07",
+        "title": "H446/01 (June 2023) Q7*",
+        "marks": 12,
+        "question_excerpt": "7* The Regulation of Investigatory Powers Act (2000) has been described as both a vital legal tool to ensure the public’s safety and an attack on an individual’s freedoms. Evaluate the purpose and use of the Act. You should include: • the additional powers given under the Act • to whom these powers are given • the perceived benefits and/or drawbacks of the A",
+        "ms_excerpt": "7*\nMark Band 3 – High Level (9-12 marks)\nThe candidate demonstrates a thorough knowledge and\nunderstanding of The Regulation of Investigatory\nPowers Act (RIPA) 2000. The material is generally\naccurate and detailed.\nThe candidate is able to apply their knowledge and\nunderstanding directly and consistently to the context\nprovided. Evidence/examples will be explicitly relevant\nto the explanation.\nThe candidate is able to weigh up both sides of the\nargument which results in a supported and realistic\njudgement covering the benefits and drawbacks of the\nAct. This is well balanced.\nThere is a well-developed line of reasoning which is\nclear and logic"
+      }
+    ]
+  },
+  {
+    "id": "cs_1_5_2",
+    "spec_code": "1.5.2",
+    "title": "1.5.2 Moral, Social, Ethical & Cultural Issues",
+    "track": "comp_01",
+    "module": "1.5 Legal, Moral, Cultural & Ethical",
+    "chapters": [
+      45,
+      46
+    ],
+    "a_level_only_points": [],
+    "spec_checklist": [
+      "Computers in the workforce · Automated decision making · Artificial intelligence · Environmental effects · Censorship & the Internet · Monitoring behaviour · Analysing personal information · Piracy & offensive communications · Layout, colour paradigms & character sets."
+    ],
+    "sections": [
+      {
+        "heading": "9/12-Mark Essay Framework (AO1 + AO2 + AO3!)",
+        "markdown": "Every OCR `*` Extended Response question is marked by **Levels of Response**:\n- **AO1 (Knowledge):** Define/identify the relevant tech, laws, and ethical concepts accurately.\n- **AO2 (Application):** Tie **every point explicitly to the stakeholders in the scenario** (customers, employees, company, society, government).\n- **AO3 (Evaluation):** Weigh **both positive AND negative arguments** + finish with a **clear justified conclusion**!\n\n### High-Yield Bullet Bank by Theme\n- **Workforce & Automation:** *Pros:* removes dangerous/repetitive jobs, boosts productivity, lowers costs, creates skilled tech jobs. *Cons:* job displacement/unemployment, retraining cost, widens wealth gap (**digital divide**).\n- **AI & Automated Decision Making:** *Pros:* fast, consistent 24/7, spots complex patterns (medical diagnosis). *Cons:* **algorithmic bias** (trained on biased data), **lack of accountability/explainability ('black box')**, no human empathy for edge cases.\n- **Environmental Effects:** *Negatives:* **high energy use** (data centres/AI/crypto), carbon emissions, rare-earth mining, **e-waste** shipped to developing nations (toxic heavy metals). *Positives:* remote work cuts commuting, smart grids, paperless docs, green renewables.\n- **Censorship, Monitoring & Privacy:** *Pros:* protects national security, blocks illegal/harmful content, stops employee data leaks. *Cons:* restricts **freedom of speech**, **surveillance/chilling effect**, profiling/targeted manipulation (Cambridge Analytica), misuse of personal data.\n- **Layout, Colour Paradigms & Character Sets:** **Cultural colour meanings** (red = danger in West, luck in China; white = purity vs mourning); **RTL vs LTR scripts** (Arabic/Hebrew right-to-left); **Unicode** needed for non-Latin scripts; **date/currency formats**; **accessibility** (colour-blind safe palettes, alt text, screen readers)."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_01_june_2017_q08",
+        "title": "H446/01 (June 2017) Q8*",
+        "marks": 9,
+        "question_excerpt": "8* “Developments in Artificial Intelligence mean that in twenty years time most people will be unemployed.” Discuss whether or not you agree with this statement. ..................................................................................................................................................... [9]",
+        "ms_excerpt": "Mark Band 3–High Level (7-9 marks)\nThe candidate demonstrates a thorough\nknowledge and understanding issues around\ncomputers and the workforce and Artificial\nIntelligence. The material is generally accurate\nand detailed.\nThe candidate is able to apply their knowledge\nand understanding directly and consistently to\nthe context provided. Evidence/examples will be\nexplicitly relevant to the explanation.\nThe candidate provides a thorough discussion\nwhich is well balanced. Evaluative comments are\nconsistently relevant and well-considered.\nThere is a well-developed line of reasoning\nwhich is clear and logically structured. The\ninformation presented "
+      },
+      {
+        "id": "ocr_h446_01_jun_2022_q04",
+        "title": "H446/01 (June 2022) Q4*",
+        "marks": 9,
+        "question_excerpt": "4* Amit is studying Computer Science at university. He has been asked to write an assignment on Artificial Intelligence (AI). Discuss the extent to which you think computer systems will inherit the biases and discrimination of their programmers as the use of AI increases. You should include the following in your answer: • the meaning of AI • examples of when",
+        "ms_excerpt": "Mark Band 3–High Level (7-9 marks)\nThe candidate demonstrates a thorough knowledge and\nunderstanding of artificial intelligence, machine learning\nand how biases can be inherited. The material is\ngenerally accurate and detailed.\nThe candidate is able to apply their knowledge and\nunderstanding directly and consistently to the context\nprovided. Evidence/examples will be explicitly relevant\nto the explanation.\nThe candidate provides a thorough discussion which is\nwell balanced. Evaluative comments are consistently\nrelevant and well-considered.\nThere is a well-developed line of reasoning which is\nclear and logically structured. The information pre"
+      },
+      {
+        "id": "ocr_h046_01_jun_2025_q04",
+        "title": "H046/01 (June 2025) Q4*",
+        "marks": 9,
+        "question_excerpt": "4* A major online retailer is looking to improve how they deliver their products. They currently use delivery companies to deliver their products to customers. They intend to use drones to deliver any products that weigh below 5 kilograms. Heavier products will be delivered using electric self-driving vehicles. Discuss the drawbacks of implementing this syst",
+        "ms_excerpt": "print(maxVotes)\nMark Band 3–High Level\n(7-9 marks)\nThe candidate demonstrates a thorough evaluation of a wide range of\nconsiderations and are able to justify why they may cause a problem\nfor the company’s plan. All detail is generally accurate and relevant.\nThe candidate is able to apply their knowledge and understanding\ndirectly and consistently to the context provided. Evidence/examples\nwill be explicitly relevant to the explanation.\nThe candidate will come to a clear conclusion that must be justified by\ntheir comments\nThere is a well-developed line of reasoning which is clear and\nlogically structured. The information presented is relevant "
+      },
+      {
+        "id": "ocr_h046_01_jun_2022_q03",
+        "title": "H046/01 (June 2022) Q3",
+        "marks": 2,
+        "question_excerpt": "3 Modern computer systems use networking in order to share hardware, software and data. Networking uses protocols such as TCP/IP. (a) State what is meant by the term ‘protocol’. ............................................................................................................................................. [1] (b) The protocol TCP/IP uses a 4-lay",
+        "ms_excerpt": "Quest o\ns e\na\nGu da ce\n(a)\n•\nA set of rules (for communication)\nAO1.1\n(1)\nDo not accept instructions instead of rules\n(b)\n(i)\n1 mark for each completed row up to a maximum of 2\nmarks:\nApplication\nTransport\nNetwork\nLink\nAO1.1\n(2)\n-\nAccept in any order\n-\nAccept Internet instead of Network\n(b)\n(ii)\n1 mark per bullet up to a maximum of 2 marks, e.g:\n•\nAllows different layers to be worked on\nindependently\n•\nAllows layers to be replaced/upgraded without\naffecting others\n•\nAllows for layers from different providers to be\nused interchangeably\nAO1.2\n(2)\n(c)\nMark Band 3–High Level\n(7-9 marks)\nThe candidate has weighed up benefits and drawbacks\nof the t"
+      }
+    ]
+  },
+  {
+    "id": "cs_2_1_1",
+    "spec_code": "2.1.1",
+    "title": "2.1.1 Thinking Abstractly",
+    "track": "comp_02",
+    "module": "2.1 Computational Thinking",
+    "chapters": [
+      47
+    ],
+    "a_level_only_points": [],
+    "spec_checklist": [
+      "(a) The nature of abstraction.",
+      "(b) The need for abstraction.",
+      "(c) Differences between an abstraction and reality.",
+      "(d) Devise an abstract model for a variety of situations."
+    ],
+    "sections": [
+      {
+        "heading": "Abstraction — Exact OCR Mark-Scheme Points",
+        "markdown": "- **Definition:** **Removing unnecessary/irrelevant detail** from a problem, keeping **only the essential features** needed to solve/model it [2].\n- **Need for abstraction:** Makes complex real-world problems **simpler and easier to understand, design & program**; reduces **memory/processing/development time**; enables **reusable models** and **layers of abstraction** (hide lower-level implementation details).\n- **Abstraction vs Reality:** An abstraction is a **simplified representation** — it **omits real-world details/variables** (e.g. London Underground map ignores true geographic distance, road layout, train colour, weather, passengers) so differences exist between model output and reality.\n- **Classic OCR Examples:** **Tube map** (keeps station order, lines, interchanges; drops true scale), **flight simulator** (models aerodynamics; drops cabin snacks), **chess board** (2D array of piece types; drops wood grain)."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h046_02_jun_2024_q01",
+        "title": "H046/02 (June 2024) Q1",
+        "marks": 12,
+        "question_excerpt": "1 Eve enjoys playing board games. Her favourite board game is called “Pot Luck”. This has a numbered grid of 10 squares by 10 squares. Each square has a number between 1 and 100. Players place their game counters on square 1. A 30-minute timer is set which counts downwards. Each player rolls two 6-sided dice and then moves their game counter that number of s",
+        "ms_excerpt": "Quest o\ns e\na\nGu da ce\n(a)\n(i)\n1 mark per bullet to max 2\n•\nRemoving unnecessary detail\n•\nSimplifying a complex problem\n•\nFocussing on only the necessary/main parts\n(a)\n(ii)\n1 mark per bullet to max 3\ne.g.\n•\nThe physical game board/squares can be\nreplaced with a grid\n•\nPhysical dice can be replaced with two numbers\n•\nPhysical player counters can be replaced with\nsimple 2D graphics\n•\nPhysical instruction cards can be replaced with\ntext messages\n•\nPhysical timer can be replaced with a simple\ntext based timer\nAllow other suitable examples that are relevant to the\nscenario.\n(a)\n(iii)\n1 mark per bullet to max 2\ne.g.\n•\nReduce programming time/cost\n"
+      },
+      {
+        "id": "ocr_h446_02_jun_2024_q08",
+        "title": "H446/02 (June 2024) Q8",
+        "marks": 7,
+        "question_excerpt": "8 A group of students are designing a racing car game. The game will allow players to enter their name and then a choice of vehicle. They will then race against other vehicles that will be controlled by the program. Players will use the arrow keys to control their vehicle. (a) The students are identifying the inputs and outputs for the game. Complete the tab",
+        "ms_excerpt": "8a\n•\nPressing arrow key to move left\n•\nPressing arrow key to move right\n1 mark for each output to max 2 e.g.\n•\nImages of vehicles to choose from\n•\nBackground of area\n•\nImage of other vehicles\n•\nImage of controls and description of what they do\nH446/02\nMark Scheme\nJune 2024\n8bi\n1 mark for definition, 1 mark each for each example of use to max 2 (3 overall)\nDefinition:\n•\nRemoval of unnecessary detail\nExample use:\n•\nE.g. simplifying scenery\n•\nE.g. removing internal features of a vehicle that are not needed\n•\nE.g. simplify physics for vehicle movement\n•\nE.g. The vehicles may not be drawn to scale\nAllow any reasonable examples for\nthis scenario\nFo"
+      }
+    ]
+  },
+  {
+    "id": "cs_2_1_2",
+    "spec_code": "2.1.2",
+    "title": "2.1.2 Thinking Ahead (Inputs/Outputs, Preconditions, Caching, Reusability)",
+    "track": "comp_02",
+    "module": "2.1 Computational Thinking",
+    "chapters": [
+      48
+    ],
+    "a_level_only_points": [],
+    "spec_checklist": [
+      "(a) Identify inputs and outputs for a given situation.",
+      "(b) Determine preconditions for devising a solution.",
+      "(c) Nature, benefits and drawbacks of caching.",
+      "(d) Need for reusable program components."
+    ],
+    "sections": [
+      {
+        "heading": "Preconditions, Caching & Reusable Components",
+        "markdown": "- **Inputs & Outputs:** Identify **what data enters** the system (user/file/sensor, with types/formats), **what outputs leave**, and any **validation/constraints** before coding.\n- **Preconditions:** **Conditions that must be true BEFORE a subroutine/algorithm runs** for it to work correctly (e.g. **Binary search precondition:** *the array must already be sorted*; **Division:** *divisor ≠ 0*; **Pop:** *stack must not be empty*).\n- **Caching:** Temporarily storing **frequently used / recently requested data or results** in **fast memory** (RAM/CPU cache/browser/proxy) for rapid reuse.\n  - **Benefits:** **Faster access / response time**, reduces **re-computation**, network traffic, and **server/DB load**.\n  - **Drawbacks:** Uses **extra memory**, **stale/out-of-date data** if source changes (cache invalidation), **cache miss** overhead, added complexity.\n- **Reusable Program Components (Libraries/Functions/Classes):** **Already written & tested** → **saves development time**, **fewer bugs**, consistent UI/behaviour, easier maintenance."
+      }
+    ],
+    "past_paper_examples": []
+  },
+  {
+    "id": "cs_2_1_3",
+    "spec_code": "2.1.3",
+    "title": "2.1.3 Thinking Procedurally",
+    "track": "comp_02",
+    "module": "2.1 Computational Thinking",
+    "chapters": [
+      49
+    ],
+    "a_level_only_points": [],
+    "spec_checklist": [
+      "(a) Identify components of a problem.",
+      "(b) Identify components of a solution.",
+      "(c) Determine the order of steps needed to solve a problem.",
+      "(d) Identify sub-procedures necessary to solve a problem."
+    ],
+    "sections": [
+      {
+        "heading": "Top-Down Design & Sub-Procedures",
+        "markdown": "- **Problem Decomposition:** Splitting a large complex problem into **smaller, manageable sub-problems** (modules/sub-procedures) until each is simple enough to program directly.\n- **Order of Steps:** Identify **dependencies** — which step **must finish before** the next begins (e.g. validate input → fetch data → calculate → display output).\n- **Structure Diagram:** Hierarchical tree showing how a main program breaks down into **functions/procedures**, clearly defining **inputs (parameters) and outputs (return values)** for each sub-procedure.\n- **Benefits:** Easier to **code, test, debug & maintain**; allows **parallel team development**; encourages **reusable modules**."
+      }
+    ],
+    "past_paper_examples": []
+  },
+  {
+    "id": "cs_2_1_4",
+    "spec_code": "2.1.4 / 2.1.5",
+    "title": "2.1.4 Thinking Logically & Concurrently (2.1.4 / 2.1.5)",
+    "track": "comp_02",
+    "module": "2.1 Computational Thinking",
+    "chapters": [
+      50
+    ],
+    "a_level_only_points": [
+      "(2.1.5) Thinking concurrently"
+    ],
+    "spec_checklist": [
+      "2.1.4 (a) Decision points. (b) Logical conditions affecting decisions. (c) How decisions affect program flow.",
+      "2.1.5 (a) Parts of a problem tackled simultaneously. (b) Benefits & trade-offs of concurrent processing."
+    ],
+    "sections": [
+      {
+        "heading": "Thinking Logically & Concurrent Processing",
+        "markdown": "- **Thinking Logically:** Identifying **every decision point** (`if/elseif/else`, `switch`, `while` condition), the **exact Boolean conditions** controlling each branch, and tracing how outcomes **change program flow**.\n- **Thinking Concurrently:** Identifying **independent tasks** with **no data dependency** that can execute **at the same time / overlapping in time** across multiple cores/threads/processors.\n  - **Benefits:** **Faster overall completion**, better **CPU/core utilisation**, responsive UI (background thread runs while UI stays clickable), handles more simultaneous users/requests.\n  - **Trade-offs / Drawbacks:** **Harder to design & debug** (race conditions, **deadlock**); **overhead** of splitting tasks, context switching & synchronising shared data; **not all steps can run concurrently** (if Task B needs Task A's output, it must wait)."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_02_november_2020_q02",
+        "title": "H446/02 (November 2020) Q2",
+        "marks": 13,
+        "question_excerpt": "2 OCR-Tickets wants to sell tickets for their concerts, plays and other events online. A customer should be able to create an account and then be able to log into their account. Once logged in, customers should be able to carry out actions such as setting their preferences and purchase tickets. OCR-Tickets have hired a software development company to create ",
+        "ms_excerpt": "2a\n•\nDecomposition splits the problem into smaller sub problems\n•\nRepeated decomposition gives solvable parts\n•\nThe division can lead to the development of subroutines/modules\n•\nThe division can lead to a logical division between programmers/teams\n•\n...e.g. one team works on one section and another concurrently on another\n(2)\nAO1.2\n(2)\n2b\nMark Band 3 – High level (7-9 marks)\nThe candidate demonstrates a thorough knowledge and understanding of\nconcurrent processing; the material is generally accurate and detailed.\nThe candidate is able to apply their knowledge and understanding directly and\nconsistently to the context provided. Evidence/exampl"
+      }
+    ]
+  },
+  {
+    "id": "cs_2_2_1",
+    "spec_code": "2.2.1",
+    "title": "2.2.1 Programming Techniques (Constructs, Recursion, Scope, Parameters, IDE, OOP)",
+    "track": "comp_02",
+    "module": "2.2 Problem Solving & Programming",
+    "chapters": [
+      53,
+      54,
+      55,
+      56,
+      57,
+      58
+    ],
+    "a_level_only_points": [
+      "(b) Recursion vs iteration",
+      "(f) OOP techniques"
+    ],
+    "spec_checklist": [
+      "(a) Programming constructs: sequence, iteration, branching.",
+      "(b) Recursion, how it is used, and comparison to iteration.",
+      "(c) Global and local variables.",
+      "(d) Modularity, functions & procedures, parameter passing by value & by reference.",
+      "(e) Use of an IDE to develop/debug a program.",
+      "(f) Use of object-oriented techniques."
+    ],
+    "sections": [
+      {
+        "heading": "Recursion vs Iteration (Classic OCR 6-Mark Question!)",
+        "markdown": "A **recursive subroutine** **calls itself** and requires:\n1. A **base case** (stopping condition so it terminates!).\n2. A **recursive step / general case** moving **closer to the base case**.\n\n| Feature | Recursion | Iteration (`for`/`while`) |\n|---|---|---|\n| Code clarity | **Shorter, cleaner, mirrors mathematical/tree definitions** | Longer/trickier for trees/backtracking |\n| Memory use | **High** — each call pushes a **stack frame** (risk of **stack overflow**!) | **Low / constant** memory |\n| Speed | **Slower** (call/return stack overhead) | **Faster** (no extra call overhead) |\n| Debugging | **Harder to trace** call depth | Easier to step/trace |\n\n```text\nfunction factorial(n)\n    if n == 0 then\n        return 1                  // Base case\n    else\n        return n * factorial(n-1) // Recursive step\n    endif\nendfunction\n```"
+      },
+      {
+        "heading": "Scope, Parameter Passing & IDE Debugging Tools",
+        "markdown": "- **Global variable:** Declared outside subroutines, accessible **anywhere** — *risk:* accidental overwrites, hard to debug/reuse.\n- **Local variable:** Declared inside a subroutine, accessible **only inside it** (destroyed on exit) — *benefit:* memory freed, safe encapsulation, no naming clashes.\n- **By Value (`byVal`):** Passes a **copy** of the value → changes inside subroutine **do NOT affect** the caller's original variable.\n- **By Reference (`byRef`):** Passes the **memory address (pointer)** → changes inside subroutine **DO modify** the caller's original variable!\n- **IDE Features (MS Exact):**\n  - **Breakpoints:** Pause execution at a chosen line to inspect state.\n  - **Stepping (step into/over):** Execute **one line at a time** to trace logic.\n  - **Watch window / variable inspector:** View **live changing variable values** while paused.\n  - **Syntax highlighting, auto-complete/IntelliSense, error diagnostics/linters, auto-indent, integrated compiler/translator.**"
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_02_june_2019_q07",
+        "title": "H446/02 (June 2019) Q7",
+        "marks": 40,
+        "question_excerpt": "7 A program is needed to plan the layout of a garden. The program will allow the user to create an image of the garden, for example: Pear Apple Flower bed tree tree Path Patio Pear Vegetable bed tree (a) The programmer will use abstraction to produce the program interface to represent the garden. (i) Give two different examples of how abstraction has been us",
+        "ms_excerpt": "7c\ny\ng\ng\ny\nprovided although one or two opportunities are missed. Evidence/examples are for the\nmost part implicitly relevant to the explanation.\nThe candidate makes a reasonable attempt to come to a conclusion showing some\nrecognition of influencing factors that would determine whether it is possible to use\ncaching and reusable componments in this context.\nThere is a line of reasoning presented with some structure. The information presented is\nin the most part relevant and supported by some evidence\nMark Band 1 – Low Level\n(1-3 marks)\nThe candidate demonstrates a basic knowledge of caching and reuseable components\nwith limited understanding "
+      },
+      {
+        "id": "ocr_h446_02_june_2019_q04",
+        "title": "H446/02 (June 2019) Q4",
+        "marks": 27,
+        "question_excerpt": "4 Mabel is a software engineer. She is writing a computer game for a client. In the game the main character has to avoid their enemies. This becomes more difficult as the levels of the game increase. (a) Mabel uses decomposition to design the program. Explain how decomposition can aid the design of this program. . [2] (b) The computer game allows a user to s",
+        "ms_excerpt": "4a\n\nShe can split the problem down into sub problems\n\nIt will creates a more manageable problem / simpler to\nunderstand / maintain\n\ncan tackle each sub problem independently\nAO1.2\n(1)\nAO2.2\n(1)\n4bi\n1 mark per bullet, max 2 per sub-procedure\ne.g.\n\nSelect character (name, gender)\n\nGives the user options for choosing a character\n\nChoose level\n\nGive the user the choice of level (easy, normal, challenging) and\ntake the user input\n\nTouch enemy\n\nCalled to determine if the character touches an enemy\n\nLose life\n\nRemove a life, if <0 then game over\n\nEnd level\n\nMove onto next level\nOne mark for identifying sensible subroutine, 1 mark for de"
+      },
+      {
+        "id": "ocr_h446_02_june_2017_q02",
+        "title": "H446/02 (June 2017) Q2",
+        "marks": 26,
+        "question_excerpt": "2 A programmer is developing an ordering system for a fast food restaurant. When a member of staff inputs an order, it is added to a linked list for completion by the chefs. (a) Explain why a linked list is being used for the ordering system. .....................................................................................................................",
+        "ms_excerpt": "a\n1 mark per bullet, to max 2, e.g.\n Orders can be processed in the order they are in the queue\n Orders can be inserted at any place in the list e.g. high priority item\ninserted earlier in the list\n Orders can be deleted from any position in the list once they are\ncomplete\n List is dynamic…\n … to allow orders to be added / deleted\nAO1.2\n(1)\nAO2.1\n(1)\nb\ni\n1 mark per bullet\n nodeNo and next columns are both correct\n orderNo column is correct\nnodeNo\norderNo\nnext\nAO1.2\n(2)\nH446/02\nMark Scheme\nJune 2017\n\n\nb\nii\n1 mark per correct column\nnodeNo\norderNo\nnext\n\n\nAO1.2\n(3)\nc\ni\n The index/subscript of the array acts as the nodeNo\nAO1.2\n(1)\nH4"
+      },
+      {
+        "id": "ocr_h446_02_jun_2023_q09",
+        "title": "H446/02 (June 2023) Q9",
+        "marks": 24,
+        "question_excerpt": "9 A text-based computer game allows a user to dig for treasure on an island. The island is designed as a grid with 10 rows and 20 columns to store the treasure. Each square is given an x and y coordinate. Some of the squares in the grid store the name of a treasure object. Each treasure object has a value, e.g. 100 and a level, e.g. \"Bronze.\" (a) The compute",
+        "ms_excerpt": "Quest o\ns e\na\nGu da ce\n(a)\n(i)\n1 mark for each description to max 2 and 1 mark for\nexample\ne.g.\n•\nRemoval of unnecessary detail…\n•\n….to allow programmers to focus on core\naspects of the problem….\n•\n….simplifies a complex problem\nExamples, e.g:\n•\nTreasure objects are replaced with text labels //\nno images of treasure are used\n•\nIsland is set of coordinates and no info as to\nenvironment/layout and other objects\nAllow other suitable examples that are relevant to the\ntreasure game.\n(a)\n(ii)\n1 mark each to max 3\ne.g.\n•\nReduces programming time\n•\nReduces complexity of code (through\nabstraction by generalisation)\n•\nReduces amount of memory required "
+      }
+    ]
+  },
+  {
+    "id": "cs_2_2_2",
+    "spec_code": "2.2.2",
+    "title": "2.2.2 Computational Methods",
+    "track": "comp_02",
+    "module": "2.2 Problem Solving & Programming",
+    "chapters": [
+      51,
+      52
+    ],
+    "a_level_only_points": [
+      "Full subtopic is A-Level only"
+    ],
+    "spec_checklist": [
+      "(a) Features making a problem solvable by computational methods.",
+      "(b) Problem recognition. (c) Decomposition. (d) Divide and conquer. (e) Abstraction.",
+      "(f) Backtracking, data mining, heuristics, performance modelling, pipelining, visualisation."
+    ],
+    "sections": [
+      {
+        "heading": "The 6 Problem-Solving Techniques (OCR Verbatim Definitions!)",
+        "markdown": "| Technique | Mark-Scheme-Exact Definition & Use |\n|---|---|\n| **Backtracking** | Systematically builds candidate solutions **incrementally**; if a partial path **fails/violates a constraint**, it **undoes/reverts to the previous valid state** (often via stack/recursion) and tries the next branch. *(Sudoku, mazes, N-queens, DFS)* |\n| **Data Mining** | Searching **huge datasets (big data)** to **discover hidden patterns, correlations, trends & anomalies** to support decision making. *(Fraud detection, supermarket recommendations, medical trends)* |\n| **Heuristics** | A **'rule of thumb' / educated estimate** used when an exact solution is too slow (**intractable**). Produces a **good-enough solution quickly** — *not guaranteed optimal!* *(A* distance estimate, virus scanners, TSP)* |\n| **Performance Modelling** | Using **mathematical models / computer simulations** to **predict system behaviour & test scenarios safely/cheaply** before building in reality. *(Weather, traffic, bridge stress, server load)* |\n| **Pipelining** | Breaking a process into stages so the **output of one stage feeds directly into the next**, letting multiple items progress **simultaneously**. *(CPU FDE cycle, assembly lines, graphics shaders)* |\n| **Visualisation** | Presenting **complex/large data visually** (graphs, heatmaps, charts, 3D models) so humans spot **patterns, outliers & relationships rapidly**. |\n\n- **Divide and Conquer:** **Split problem into smaller identical sub-problems**, solve each recursively, **combine results** (*Merge Sort, Quick Sort, Binary Search*)."
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_02_sam_q05",
+        "title": "H446/02 (Sample Assessment Materials) Q5",
+        "marks": 14,
+        "question_excerpt": "5 (a) …………………………………………………………………………………………………………[2] (b) Describe how heuristic methods are used when making a decision about when to cross a busy road. …………………………………………………………………………………………………………[3] (c)* Virus checkers work by looking for patterns in the program code. They also use heuristic approaches. Evaluate the effectiveness of heuristic and pattern matching",
+        "ms_excerpt": "(a)\n\nRule of thumb/educated guess approach (1 –\nAO1.1) which is used when unfeasible to analyse\nall eventualities (1 – AO1.1).\n\nThis leads to a “good enough” result (1 – AO1.2)\nalthough it is not 100% reliable (1 – AO1.2).\nAO1.1\n(1)\nAO1.2\n(1)\nUp to 2 marks for a valid description.\n1 mark for demonstrating knowledge (AO1.1).\n1 mark for demonstrating application of knowledge and\nunderstanding (AO1.2).\n(b)\n\nWe don’t gather/measure all the data (1) about\nvehicle speeds (1). We scan for the data most\nlikely to help us (1) and make a judgement based\non experience (1).\nAO1.2\n(3)\nUp to 3 marks for a valid description.\nSPECIMEN\nQuest o\ns e\na\ns\nGu d"
+      },
+      {
+        "id": "ocr_h446_02_jun_2024_q02",
+        "title": "H446/02 (June 2024) Q2*",
+        "marks": 12,
+        "question_excerpt": "2* A company runs a Virtual Learning Environment (VLE). Schools can register students to use the VLE. The students get their own account and the school can view and monitor their students who are registered. There are currently over 10 000 schools registered, each with up to 1000 students. The students can watch videos, take quizzes and communicate using for",
+        "ms_excerpt": "p\np\ny\np\nThe candidate provides a reasonable discussion, the majority of which is focused.\nEvaluative comments are, for the most part appropriate, although one or two\nopportunities for development are missed.\nThere is a line of reasoning presented with some structure. The information presented\nis in the most part relevant and supported by some evidence.\nMark Band 1 – Low Level\n(1-4 marks)\nThe candidate demonstrates a basic knowledge of data mining with limited\nunderstanding shown; the material is basic and contains some inaccuracies. The\ncandidates makes a limited attempt to apply acquired knowledge and understanding to\nthe context provided.\nT"
+      },
+      {
+        "id": "ocr_h446_02_june_2018_q02",
+        "title": "H446/02 (June 2018) Q2",
+        "marks": 11,
+        "question_excerpt": "2 A company merger is joining five e-commerce retailers under one company, OCRRetail. Each retailer has a different sales system and OCRRetail wants to develop one computer system that can be used by all the retailers. Mary’s software development company has been employed to analyse and design a solution for the company. (a) (i) Two computational methods (te",
+        "ms_excerpt": "Question\nAnswer\nMarks\nGuidance\n(a)\n(i)\nRecognition\n\nIdentify there is a problem to be solved // what the\nproblem is\nDecomposition\n\nSplitting down a problem into sub-problems\nAO1.1\n(2)\n(a)\n(ii)\ne.g.\n\nDivide and conquer\n\nAbstraction\nAO1.1\n(1)\nAccept other credible answers e.g.:\nCritical thinking, Modelling, Heuristics, Concurrency,\nVisualisation, Backtracking\n(b)\n(i)\n Turning large quantities of data into useful information\n/ Finding patterns within large quantities of\ninformation\nAO1.1 (1)\nMust refer to large quantities of data\n(b)\n(ii)\n1 mark per identifying data, 1 for use\ne.g.\n\nIdentify customer trends\n\nTo identify items to sell/offe"
+      },
+      {
+        "id": "ocr_h446_02_jun_2023_q02",
+        "title": "H446/02 (June 2023) Q2*",
+        "marks": 9,
+        "question_excerpt": "2* A company needs a new computer program that will create schedules for delivery drivers. It will need to identify a possible order that the drivers can deliver items and possible routes they could take. Discuss how programmers could make use of problem recognition and problem decomposition when designing this system. You should include the following in you",
+        "ms_excerpt": "Quest o\ns e\na\nGu da ce\nMark Band 3 – High level\n(7-9 marks)\nThe candidate demonstrates a thorough knowledge and\nunderstanding of both computational thinking methods; the material\nis generally accurate and detailed.\nThe candidate is able to apply their knowledge and understanding\ndirectly and consistently to the context provided.\nEvidence/examples will be explicitly relevant to the explanation.\nThere is a well-developed line of reasoning which is clear and\nlogically structured. The information presented is relevant and\nsubstantiated.\nMark Band 2 – Mid level\n(4-6 marks)\nThe candidate demonstrates reasonable knowledge and\nunderstanding of both c"
+      }
+    ]
+  },
+  {
+    "id": "cs_2_3_1a",
+    "spec_code": "2.3.1a",
+    "title": "2.3.1a Algorithm Analysis, Big-O Complexity & Searching (Linear, Binary)",
+    "track": "comp_02",
+    "module": "2.3 Algorithms",
+    "chapters": [
+      59,
+      60
+    ],
+    "a_level_only_points": [
+      "(c)(d) Big-O notation & complexity comparison"
+    ],
+    "spec_checklist": [
+      "(a) Analysis and design of algorithms. (b) Suitability in execution time and space.",
+      "(c) Big-O notation: constant, linear, polynomial, exponential, logarithmic.",
+      "(d) Comparison of complexity.",
+      "(f) Linear search and Binary search."
+    ],
+    "sections": [
+      {
+        "heading": "Big-O Time & Space Complexity Reference Table",
+        "markdown": "Big-O describes **how execution time or memory grows as input size $n$ increases** (worst-case upper bound, dropping constants & lower terms).\n\n| Big-O | Name | Growth Rate | Classic OCR Examples |\n|---|---|---|---|\n| **$O(1)$** | **Constant** | Same time regardless of $n$ | Array index access, stack `push`/`pop`, queue `enqueue`/`dequeue`, hash table (avg) |\n| **$O(\\log n)$** | **Logarithmic** | Doubles $n$ ⇒ +1 step! (halves problem) | **Binary search**, balanced BST search |\n| **$O(n)$** | **Linear** | Directly proportional to $n$ | **Linear search**, traversing array/linked list, best-case bubble/insertion |\n| **$O(n \\log n)$** | **Linearithmic** | Fast scalable sorting | **Merge sort**, Quick sort (avg/best) |\n| **$O(n^2)$** | **Polynomial (Quadratic)** | Nested loops — 10× $n$ ⇒ 100× time | **Bubble sort**, **Insertion sort**, Quick sort (worst) |\n| **$O(2^n)$** / **$O(k^n)$** | **Exponential** | Doubles per +1 item — **intractable** rapidly! | Naive recursive Fibonacci, brute-force subset/TSP |"
+      },
+      {
+        "heading": "Linear Search vs Binary Search (OCR Exam Reference Language)",
+        "markdown": "- **Linear Search:** Checks elements **one by one from index `0`**. **Works on unsorted lists**. Time: **$O(n)$** worst, $O(1)$ best. Space: $O(1)$.\n- **Binary Search:** **PRECONDITION: list MUST be sorted!** Checks **midpoint**, discards **half the remaining list** each step. Time: **$O(\\log n)$** worst, $O(1)$ best.\n\n```text\nfunction binarySearch(arr, target)\n    low = 0\n    high = arr.length - 1\n    while low <= high\n        mid = (low + high) DIV 2\n        if arr[mid] == target then\n            return mid\n        elseif arr[mid] < target then\n            low = mid + 1\n        else\n            high = mid - 1\n        endif\n    endwhile\n    return -1\nendfunction\n```"
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_02_jun_2023_q07",
+        "title": "H446/02 (June 2023) Q7*",
+        "marks": 19,
+        "question_excerpt": "7* (a) A program designer needs to decide on an algorithm to use from a choice of three. The table shows the worst-case Big O complexities for each algorithm. Algorithm Time Complexity Space Complexity 1 Linear Exponential 2 Exponential Constant 3 Logarithmic Logarithmic The program will be used to analyse data that can range from 2 items to 2 billion items.",
+        "ms_excerpt": "(a)\nMark Band 3 – High level\n(7-8 marks)\nThe candidate demonstrates a thorough knowledge and understanding of Big O; the\nmaterial is generally accurate and detailed.\nThe candidate is able to apply their knowledge and understanding directly and\nconsistently to the context provided. Evidence/examples will be explicitly relevant to\nthe explanation.\nThere is a well-developed line of reasoning which is clear and logically structured. The\ninformation presented is relevant and substantiated.\nMark Band 2 – Mid level\n(4-6 marks)\nThe candidate demonstrates reasonable knowledge and understanding of Big O; the\nmaterial is generally accurate but at times "
+      },
+      {
+        "id": "ocr_h446_02_june_2019_q01",
+        "title": "H446/02 (June 2019) Q1",
+        "marks": 17,
+        "question_excerpt": "1 The temperatures of an ocean are input into a computer system. They are recorded, and will be accessed, in the order in which they arrive. The data for one week is shown: 5, 5.5, 5, 6, 7, 6.5, 6 (a) The data is to be stored in a data structure. The programmer stores the data in a queue. Explain why a queue is used instead of a stack. [2] (b) The data is pr",
+        "ms_excerpt": "1a\nIt will retrieve the temperature values in the order they were\nrecorded\nor\n\nStack outputs the data in a Last In First Out fashion\n\nIt will retrieve the temperature values in the reverse of the order\nthey were recorded\n(1)\nAO2.2\n(1)\n1bi\nIt returns a value\nAO2.1\n(1)\n1bii\n1 mark per completed word\nprocessedData[0] = 0\nfirstDay = dequeue()\nfor count = 1 to 6\nprocessedData[count] = dequeue() - firstDay\nnext count\nAO2.2\n(1)\nAO3.2\n(2)\nExact answers only\n1biii\n1 mark per bullet to max 5.\nMax 3 if no application to data in processedData\n\nCompares each pair of data e.g. 0 and 0.5\n\nIf they are in the correct order it moves to the next pair e.g. 0"
+      },
+      {
+        "id": "ocr_h446_02_jun_2024_q06",
+        "title": "H446/02 (June 2024) Q6",
+        "marks": 15,
+        "question_excerpt": "6 The following strings are stored in an array. \"rainbow\" \"moon\" \"sun\" \"stars\" \"clouds\" \"tornado\" (a) Explain how a linear search would search the array for the index that stores \"clouds\". ..................................................................................................................................................... [3] (b) State why a b",
+        "ms_excerpt": "6a\np\n(\n)\n•\nIf it is equal to the search item return index / found\n•\nIf it is not equal move to the next element\n•\nRepeat until either search item / clouds is equal // or the end of the list has been\nreached\n6b\n1 mark for: the data is not in order/sorted\n6c\nrainbow\nmoon\nsun\nstars clouds tornado\nMarking\nGuidance\nMarking\nGuidance\nrainbow\nmoon\nsun\nstars clouds tornado\nmoon\nrainbow\nsun\nstars clouds tornado\nValues change\n1 Mark\nmoon\nrainbow\nsun\nstars clouds tornado\n1 Mark\nmoon\nrainbow\nstars\nsun\nclouds tornado\nValues change\n1 Mark\nclouds\nmoon\nrainbow\nstars\nsun\ntornado\nValues change\n1 Mark\nclouds\nmoon\nrainbow\nstars\nsun\ntornado\n1 Mark\nIf candidate has"
+      },
+      {
+        "id": "ocr_h446_02_june_2017_q01",
+        "title": "H446/02 (June 2017) Q1",
+        "marks": 12,
+        "question_excerpt": "1 A programmer needs to sort an array of numeric data using an insertion sort. (a) (i) The following, incomplete, algorithm performs an insertion sort. Complete the algorithm. procedure sortit(dataArray, lastIndex) for x = 1 to lastIndex currentData = dataArray[……………………] position = x while (position > 0 AND dataArray[position-1] > currentData) dataArray[posi",
+        "ms_excerpt": "Question\nAnswer\nMarks\nGuidance\na\ni\n1 mark for each correct item in bold\nprocedure sortit(dataArray, lastIndex)\nfor x = 1 to lastIndex\ncurrentData = dataArray[x]\nposition = x\nwhile (position > 0 AND dataArray[x – 1] > currentData)\ndataArray[position] = dataArray[position-1]\nposition = position – 1\nendwhile\ndataArray[position] = currentData\nnext x\nendprocedure\nAO1.1\n(3)\nanswers must be in the correct case as\ngiven\ne.g. currentData\na\nii\n1 mark for contents of each row in table\n6 is the sorted list\n1 is the compared to sorted list\n1 is put in place in sorted list\n15 is compared\n15 is in place in sorted list\n12 is compared\n12 is in place in sorted"
+      }
+    ]
+  },
+  {
+    "id": "cs_2_3_1b",
+    "spec_code": "2.3.1b",
+    "title": "2.3.1b Sorting, Data Structure & Graph/Pathfinding Algorithms",
+    "track": "comp_02",
+    "module": "2.3 Algorithms",
+    "chapters": [
+      61,
+      62,
+      63,
+      64
+    ],
+    "a_level_only_points": [
+      "Merge sort, Quick sort, Dijkstra's & A*, BFS/DFS traversals"
+    ],
+    "spec_checklist": [
+      "(e) Algorithms for stacks, queues, trees, linked lists, depth-first (post-order) & breadth-first traversal.",
+      "(f) Bubble sort, insertion sort, merge sort, quick sort, Dijkstra's shortest path, A* algorithm."
+    ],
+    "sections": [
+      {
+        "heading": "Complete Sorting Algorithms Comparison Table",
+        "markdown": "| Algorithm | Best | Average | Worst | Space | Key Mechanism & Optimisations |\n|---|---|---|---|---|---|\n| **Bubble Sort** | **$O(n)$** *(with swapped flag)* | $O(n^2)$ | $O(n^2)$ | **$O(1)$** | Repeatedly swaps **adjacent** out-of-order pairs; largest bubbles to end each pass. **Optimisations:** stop early if **`swapped == false`**; shrink inner loop by `pass`! |\n| **Insertion Sort** | **$O(n)$** | $O(n^2)$ | $O(n^2)$ | **$O(1)$** | Builds **sorted sublist** on left; inserts next item into correct slot by shifting larger items right. Fast for **small / nearly sorted** lists. |\n| **Merge Sort** | $O(n \\log n)$ | **$O(n \\log n)$** | **$O(n \\log n)$** | **$O(n)$** *(drawback!)* | **Divide & conquer:** splits in half recursively down to size 1, then **merges sorted sublists**. Guaranteed $O(n \\log n)$! |\n| **Quick Sort** | $O(n \\log n)$ | **$O(n \\log n)$** | **$O(n^2)$** *(bad pivot)* | **$O(\\log n)$** | **Divide & conquer:** picks **pivot**, partitions smaller left & larger right, recurses in-place. Worst case if list already sorted with first-element pivot. |"
+      },
+      {
+        "heading": "Graph Traversals (DFS vs BFS), Dijkstra's & A* Pathfinding",
+        "markdown": "- **Depth-First Search (DFS):** Goes as **deep as possible down one branch before backtracking**. Uses a **Stack** (or **recursion**). *Uses:* mazes, cycle detection, topological sort, post-order tree deletion.\n- **Breadth-First Search (BFS):** Visits **all immediate neighbours layer-by-layer** before going deeper. Uses a **Queue**. *Uses:* **shortest path in unweighted graph**, level-order tree printing, social degrees of separation.\n- **Dijkstra's Shortest Path:** Finds **guaranteed shortest weighted path** from start to all nodes (non-negative weights). Maintains **tentative distance table** (`0` for start, `∞` elsewhere), **unvisited/priority queue**, repeatedly settles **smallest tentative distance** and relaxes neighbours: `if dist[u] + w(u,v) < dist[v]: update dist[v] & prev[v]`.\n- **A* Search Algorithm:** Extends Dijkstra by adding an **admissible heuristic estimate $h(n)$** (e.g. straight-line Euclidean/Manhattan distance to goal):\n  - **$$f(n) = g(n) + h(n)$$**\n  - **$g(n)$:** exact known cost from **start → node $n$**.\n  - **$h(n)$:** **estimated** remaining cost from **node $n$ → goal** (*must **never overestimate** for guaranteed optimal path!*).\n  - Always expands node with **lowest $f(n)$** — explores **far fewer nodes** than Dijkstra!"
+      }
+    ],
+    "past_paper_examples": [
+      {
+        "id": "ocr_h446_02_sam_q10",
+        "title": "H446/02 (Sample Assessment Materials) Q10",
+        "marks": 22,
+        "question_excerpt": "10 The Towers of Hanoi is a classic puzzle. Disks are placed in order on a pole, the biggest disc at the bottom of the pole, the smallest disk at the top of the pole, on the first of three poles. The challenge is to get them to the third pole in the same order. Final step First step SPECIMEN The disks can only be moved under the following rules:  only one d",
+        "ms_excerpt": "(a)\n(i)\n\nDisk can only be put onto the top of the pole (1)\n\nand a stack is a last in first out structure (1)\n\nwhereas a queue is a first in last out structure(1).\nAO2.1\n(2)\nUp to 2 marks for a valid explanation.\nS\nQuest o\ns e\na\ns\nGu da ce\n(ii) Individual steps in pseudocode:\n\nChecks if pointer is 0 (i.e. pointer is 0)\n\nChecks if the disk being added is smaller than the\none at the top of the pole\n\nPuts diskValue at the top of stack\n\nMove the pointer up one\n\nIf it’s not a valid move, no disk is added\n\n…and prints Invalid move\nProgramming marks to be awarded as follows:\n\nChecks if pointer is 0 and checks if the disk being\nadded is smal"
+      },
+      {
+        "id": "ocr_h446_02_jun_2024_q03",
+        "title": "H446/02 (June 2024) Q3",
+        "marks": 20,
+        "question_excerpt": "3 A computer game has a building containing 7 rooms. There are secret passages between each room. Fig. 3 shows the rooms and the passages between the rooms represented as a graph data structure. Fig. 3 13 B D 20 80 A 70 80 56 62 G 90 0 E 44 9 20 15 22 F C 8 43 (a) The number in bold below each node in Fig. 3 is the heuristic value. Perform an A* algorithm on",
+        "ms_excerpt": "3a\nD\nE\n1 Mark\nE\nC\n1 Mark\nF\nE\n1 Mark\nG\nF\n1 Mark\nPath: A→ C →E → F → G Distance: 90 (1 Mark)\nH446/02\nMark Scheme\nJune 2024\n3b\n1 mark for each difference up to a maximum of 4 marks:\ne.g.\n•\nTrees have one root node // graphs do not have a root node (1)\n•\nTrees do not allow cycles/loops // graphs do allow cycles / loops (1)\n•\nTrees store hierarchy // graphs have no hierarchy (1)\n•\nTrees are always undirected // graphs can be directed (1)\n•\nTrees are always connected // graphs can be connected or disconnected (1)\nDo not allow responses related to\nweighted / unweighted.\nH446/02\nMark Scheme\nJune 2024\n3c\nMark Band 3 – High level (7-9 marks)\nThe candid"
+      },
+      {
+        "id": "ocr_h046_02_jun_2023_q01",
+        "title": "H046/02 (June 2023) Q1",
+        "marks": 15,
+        "question_excerpt": "1 A program uses a bubble sort to sort data into ascending numerical order. The data is stored in a 0-indexed 1-dimensional array. (a) Show each stage of a bubble sort to sort this data into ascending numerical order: 1 5 3 9 2 7 You should clearly show and label each pass in your answer. ......................................................................",
+        "ms_excerpt": "Question\nAnswer/Indicative content\nMark\nGuidance\na\n1 mark per bullet\n• 1st swap of 5 and 3\n• Remainder of first pass\n• Pass 2\n• Pass 3\nEnd of pass 1\nEnd of pass 2\nEnd of pass 3\nCandidates do not need to show each\nswap, so if the candidate has clearly shown\nthe end of pass 1, they have met the first\ntwo marking points.\nMarks can be awarded for correctly\nshowing the results of each pass.\nb i\n1 mark per bullet\n• by reference will reorder the contents of the array\n• …so the new order can be accessed by the main\nprogram // so will be saved when the procedure ends\n• by value will change the array only in this procedure\n• … and so would need to retu"
+      },
+      {
+        "id": "ocr_h446_02_june_2017_q04",
+        "title": "H446/02 (June 2017) Q4",
+        "marks": 14,
+        "question_excerpt": "4 A data structure is shown below in Fig. 4.1. A B C D X E F H J G I K N L M Fig. 4.1 (a) Identify the data structure shown in Fig. 4.1. .............................................................................................................................................. [1] (b) The programmer is considering using a depth-first (post-order) traversal",
+        "ms_excerpt": "a\nTree // Graph (undirected)\nAO1.2\n(1)\nDo not accept binary tree\nb\ni\n1 mark per bullet to max 4\n Depth-first goes to left child node when it can...\n If there is no left child it goes to the right child\n when there are no child nodes the algorithm ‘visits’ it’ and backtracks to\nthe parent node.\n Breadth-first visits all nodes connected directly to start node...\n Then visits all nodes directly connected to each of those nodes (and then\nall nodes directly connected to those nodes and so on…)\n Depth-first uses a stack\n Breadth-first uses a queue\nAO1.2\n(4)\nb\nii\n1 mark per node in correct order\nDKLHBG(X)\nAO2.1\n(6)\nb\niii\nMax 3 e.g.\n Wh"
+      }
+    ]
+  }
+]
