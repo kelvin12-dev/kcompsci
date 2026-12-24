@@ -1,5 +1,14 @@
-import { api, escHtml, navigate, openQuestionInSolve, refreshBootstrap, state, toast, trackLabel } from '../app.js';
-import { computeMasteryTier } from '../plumi_widgets.js';
+import { api, closeModal, escHtml, navigate, openModal, openQuestionInSolve, refreshBootstrap, resolveKmathsUrl, state, toast, trackLabel } from '../app.js';
+import { computeMasteryTier, renderPlumiWeeklyCalendarHtml, wirePlumiWeeklyCalendar } from '../plumi_widgets.js';
+
+let _csStyleHandler = null;
+
+function greetingForHour() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 18) return 'Good afternoon';
+  return 'Good evening';
+}
 
 export async function renderTodayView(container) {
   const [daily, wrongRes, analytics] = await Promise.all([
@@ -42,7 +51,52 @@ export async function renderTodayView(container) {
   const c1 = daily.groups?.comp_01 || [];
   const c2 = daily.groups?.comp_02 || [];
 
+  const isPlumi = document.body.dataset.style === 'plumi';
+  const userName = (state.bootstrap?.account?.display_name || 'Kelvin').split(' ')[0];
+  const nextDaily = [...c1, ...c2].find((q) => q.slot_status !== 'done') || c1[0] || c2[0];
+
+  const plumiHubHtml = isPlumi ? `
+    <div class="plumi-scenic-hub">
+      <div class="plumi-scenic-greeting">
+        <h1>${greetingForHour()}, ${escHtml(userName)}!</h1>
+        <p>Pick a subject and keep going.</p>
+      </div>
+      <button type="button" class="plumi-daily-cta" id="plumi-daily-btn">
+        <span style="display:flex;align-items:center;gap:12px;">
+          <span class="plumi-daily-icon">🎯</span>
+          <span>
+            <div style="font-weight:800;font-size:15.5px;">Daily ${daily.total}${daily.done ? ` (${daily.done}/${daily.total})` : ''}</div>
+            <div style="font-size:12px;opacity:0.86;">Quick OCR exam questions, just tap</div>
+          </span>
+        </span>
+        <span style="font-size:18px;font-weight:800;">→</span>
+      </button>
+      <div class="plumi-subjects-section">
+        <div class="plumi-subjects-head"><span>Your subjects</span></div>
+        <div class="plumi-subjects-grid">
+          <button type="button" class="plumi-subject-card" data-ps-track="comp_01">
+            <span class="plumi-subj-book blue">C1</span>
+            <span><div style="font-weight:800;font-size:13.5px;">Computer Systems</div><div class="muted" style="font-size:11.5px;">OCR · H446/01</div></span>
+          </button>
+          <button type="button" class="plumi-subject-card" data-ps-track="comp_02">
+            <span class="plumi-subj-book purple">C2</span>
+            <span><div style="font-weight:800;font-size:13.5px;">Algorithms &amp; Prog.</div><div class="muted" style="font-size:11.5px;">OCR · H446/02</div></span>
+          </button>
+          <button type="button" class="plumi-subject-card" id="ps-notes-card">
+            <span class="plumi-subj-book green">✎</span>
+            <span><div style="font-weight:800;font-size:13.5px;">Spec Notes &amp; Cards</div><div class="muted" style="font-size:11.5px;">24 Units · 657 Cards</div></span>
+          </button>
+          <a class="plumi-subject-card dashed" href="${resolveKmathsUrl()}">
+            <span>+ Open kmaths ↗</span>
+          </a>
+        </div>
+      </div>
+      ${renderPlumiWeeklyCalendarHtml('kcompsci')}
+    </div>
+  ` : '';
+
   container.innerHTML = `
+    ${plumiHubHtml}
     ${wrongTotal > 0 ? `
       <div class="card mb-3" style="border-left:4px solid var(--warn, #b45309);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div>
@@ -53,6 +107,7 @@ export async function renderTodayView(container) {
       </div>
     ` : ''}
 
+    ${!isPlumi ? `
     <div class="card hero-strip plumi-spiral-card mb-3" style="padding:26px 22px 20px;">
       <div class="flex items-center justify-between wrap gap-3">
         <div>
@@ -63,12 +118,12 @@ export async function renderTodayView(container) {
         <div class="flex gap-2 wrap">
           <button class="btn" id="td-notes-btn">Spec Notes</button>
           <button class="btn" id="td-fc-btn">Flashcards (${counts.flashcards_due || 0})</button>
-          <button class="btn" id="td-games-btn">Games</button>
           <button class="btn-primary" id="td-start-btn">${daily.total ? 'Start First Question →' : 'Explore Questions'}</button>
         </div>
       </div>
       <div class="deck-progress-bar mt-3"><div class="deck-progress-fill" style="width:${pct}%;"></div></div>
     </div>
+    ` : ''}
 
     ${weakest ? `
       <div class="plumi-targeted-banner">
@@ -144,7 +199,20 @@ export async function renderTodayView(container) {
   container.querySelector('#open-wrong-btn')?.addEventListener('click', () => navigate('sunday'));
   container.querySelector('#td-notes-btn')?.addEventListener('click', () => navigate('notes'));
   container.querySelector('#td-fc-btn')?.addEventListener('click', () => navigate('flashcards'));
-  container.querySelector('#td-games-btn')?.addEventListener('click', () => navigate('games'));
+  container.querySelector('#plumi-daily-btn')?.addEventListener('click', () => {
+    if (nextDaily) openQuestionInSolve(nextDaily.id, { sourceMode: 'daily' });
+    else navigate('explore');
+  });
+  container.querySelectorAll('[data-ps-track]').forEach((b) => b.addEventListener('click', () => navigate('explore', { track: b.dataset.psTrack })));
+  container.querySelector('#ps-notes-card')?.addEventListener('click', () => navigate('notes'));
+  if (isPlumi) {
+    wirePlumiWeeklyCalendar(container, 'kcompsci', openModal, closeModal, () => renderTodayView(container), [
+      'Comp 01 Daily', 'Flashcards (Ch 1–10)', 'Comp 02 Algorithms', 'SQL & Normalisation', 'Past Paper Qs', 'Weak Topic Drill', 'Sunday Wrong Bank',
+    ]);
+  }
+  if (_csStyleHandler) window.removeEventListener('kstudio:stylechange', _csStyleHandler);
+  _csStyleHandler = () => { if (state.currentView === 'today') renderTodayView(container); };
+  window.addEventListener('kstudio:stylechange', _csStyleHandler);
   container.querySelector('#td-target-notes')?.addEventListener('click', (e) => navigate('notes', { topicId: e.currentTarget.dataset.topic }));
   container.querySelector('#td-target-go')?.addEventListener('click', (e) => navigate('explore', { topic: e.currentTarget.dataset.topic }));
   container.querySelectorAll('[data-map-topic]').forEach((b) => b.addEventListener('click', () => navigate('explore', { topic: b.dataset.mapTopic })));

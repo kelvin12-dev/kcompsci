@@ -13,7 +13,6 @@ import { renderPapersView } from './views/papers.js';
 import { renderTimedExamView } from './views/timed_exam.js';
 import { renderAnalyticsView } from './views/analytics.js';
 import { renderToolsView } from './views/tools.js';
-import { renderGamesView } from './views/games.js';
 import { initPlumiShell } from './plumi_widgets.js';
 
 export const state = {
@@ -388,7 +387,6 @@ const VIEW_TITLES = {
   sunday: 'Wrong Bank',
   completed: 'Done & Notes',
   flashcards: 'Flashcards (64 Chapters)',
-  games: 'Revision Mini-Games',
   explore: 'Questions by Topic',
   notes: 'OCR H446 Spec Notes',
   textbooks: 'PG Online Textbook',
@@ -404,7 +402,6 @@ const VIEW_RENDERERS = {
   sunday: renderSundayView,
   completed: renderCompletedView,
   flashcards: renderFlashcardsView,
-  games: renderGamesView,
   explore: renderExploreView,
   notes: renderNotesView,
   textbooks: renderTextbooksView,

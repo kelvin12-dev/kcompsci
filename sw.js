@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kcompsci-pwa-20261224121155';
+const CACHE_NAME = 'kcompsci-pwa-20261224122931';
 const SHELL_URLS = [
   './',
   'index.html',
@@ -6,7 +6,7 @@ const SHELL_URLS = [
   'static/css/styles.css',
   'static/css/plumi.css',
   'static/js/plumi_widgets.js',
-  'static/js/views/games.js',
+  'static/img/plumi_alpine_scene.png',
   'static/icons/kcompsci-icon.svg',
 ];
 
